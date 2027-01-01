@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ប្រព័ន្ធគ្រប់គ្រងពិន្ទុ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="in">
+  <div class="top"><h1>ប្រព័ន្ធគ្រប់គ្រងពិន្ទុ</h1><div id="stat" role="status"></div></div>
+  <nav id="tabs" aria-label="ថ្នាក់"></nav>
+</div></header>
+
+<main class="in">
+<p id="load">កំពុងបើកបញ្ជីពិន្ទុ…</p>
+<section id="empty" hidden>
+  <div><h2>ចាប់ផ្ដើមបញ្ជីពិន្ទុថ្នាក់ដំបូង</h2>
+  <p>បង្កើតថ្នាក់ ចម្លងបញ្ជីឈ្មោះសិស្សពី Excel មកដាក់ រួចវាយពិន្ទុតាមខែ។ មធ្យមភាគ ចំណាត់ថ្នាក់ និងនិទ្ទេស គណនាដោយស្វ័យប្រវត្តិ។</p>
+  <div class="row"><button class="main" id="e-new">បង្កើតថ្នាក់</button><button id="e-demo">សាកល្បងជាមួយថ្នាក់គំរូ</button></div></div>
+  <svg viewBox="0 0 480 340" aria-hidden="true">
+    <path d="M62 40 438 22l16 284L78 324z" fill="var(--band)"/>
+    <path d="M50 30 426 12l15 278L65 308z" fill="var(--panel)" stroke="var(--rule)" stroke-width="2"/>
+    <g stroke="var(--rule)" stroke-width="2"><path d="M53 84 429 66M55 124 431 106M57 164 433 146M59 204 435 186M61 244 437 226M63 284 439 266"/></g>
+    <path d="M190 23 205 301" stroke="var(--red)" stroke-width="3"/>
+    <g fill="none" stroke="var(--blue)" stroke-width="7" stroke-linecap="round"><path d="M78 107 165 103M80 147 148 144M82 187 170 183M84 227 156 224M86 267 162 263"/></g>
+    <g fill="var(--blue)" font-family="Kantumruy Pro,sans-serif" font-size="25" font-weight="600" transform="rotate(-2.8 240 170)"><text x="222" y="112">៨៥</text><text x="222" y="152">៧២</text><text x="222" y="192">៩០</text><text x="222" y="232">៦៤</text><text x="222" y="272">៧៨</text><text x="290" y="112">៨៨</text><text x="290" y="152">៧៥</text><text x="290" y="192">៩៦</text><text x="290" y="232">៧០</text><text x="290" y="272">៨១</text></g>
+    <g fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"><path d="M284 181c6-24 50-27 54-5s-38 30-52 15"/><path d="m365 172 14 16 32-44"/></g>
+  </svg>
+</section>
+
+<section id="book" hidden>
+  <div class="bar"><h2 id="cname"></h2>
+    <div class="seg" id="views"><button data-v="in">បញ្ចូលពិន្ទុ</button><button data-v="out">លទ្ធផល</button></div>
+    <button id="cset">កំណត់ថ្នាក់</button></div>
+  <p class="note" id="demo" hidden>នេះជាទិន្នន័យគំរូ។ លុបបានក្នុង «កំណត់ថ្នាក់»។</p>
+
+  <div id="v-in">
+    <div class="tools">
+      <div class="seg" id="sems"><button data-s="1">ឆមាសទី១</button><button data-s="2">ឆមាសទី២</button></div>
+      <input id="find" type="search" placeholder="ស្វែងរកឈ្មោះ" aria-label="ស្វែងរកឈ្មោះ">
+      <select id="sort" aria-label="តម្រៀប"><option value="no">តាមលំដាប់បញ្ជី</option><option value="az">តាមអក្សរក្រម</option></select>
+      <button id="undo" disabled>មិនធ្វើវិញ</button>
+      <button class="main" id="add">បន្ថែមសិស្ស</button>
+    </div>
+    <div class="scroll sheet"><table id="grid"></table></div>
+    <p class="note" id="hint"></p>
+  </div>
+
+  <div id="v-out" hidden>
+    <div class="tools"><select id="per" aria-label="រយៈពេល"></select><span style="flex:1"></span>
+      <button id="copy">ចម្លងតារាង</button><button id="csv" hidden>ទាញយក CSV</button></div>
+    <div class="sum" id="sum"></div>
+    <div class="scroll sheet"><table id="rank"></table></div>
+    <p class="note" id="rule"></p>
+  </div>
+</section>
+</main>
+
+<footer></footer>
+<dialog id="dlg" aria-labelledby="dh"></dialog>
+<dialog id="askd" aria-labelledby="askt"><p id="askt"></p><div class="row end"><button id="ask0">បោះបង់</button><button id="ask1" class="main"></button></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
