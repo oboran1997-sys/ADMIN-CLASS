@@ -91,7 +91,7 @@ tfoot td{font-weight:600;border-bottom:0;height:44px}
 .theme button[aria-pressed=true]{background:var(--nb);color:var(--na);font-weight:700;box-shadow:3px 3px 7px var(--nd),-2px -2px 6px var(--nl)}
 .theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* ទំព័រដើម៖ ផ្ទៃប៉ោងទន់ដូចផ្ទាំងចូលគណនី */
-body.home{background:var(--nb)}.home .bar{display:none}
+body.soft{background:var(--nb)}.home .bar{display:none}
 #v-home{--up:10px 10px 24px var(--nd),-10px -10px 24px var(--nl);--in:inset 5px 5px 11px var(--nd),inset -5px -5px 11px var(--nl);color:var(--nt);display:grid;gap:30px;padding:18px 6px 20px}
 .hero{display:flex;align-items:center;gap:clamp(16px,3vw,34px);padding:clamp(20px,3vw,34px);border-radius:32px;box-shadow:var(--up)}
 .hero .disc{flex:none;width:clamp(76px,11vw,118px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;box-shadow:var(--up)}
@@ -139,12 +139,31 @@ body.home{background:var(--nb)}.home .bar{display:none}
 .mo .d{display:grid;gap:6px;align-content:start}
 .mo .d label{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:6px;font-size:14px}
 .mo .bad{border-color:var(--red)}
-.t1{--tc:#1f4fc4;--tt:light-dark(#eaf1ff,#14224f)}.t2{--tc:#a3152b;--tt:light-dark(#fdeef0,#35152a)}
+.t1{--tc:light-dark(#0078a4,#1ba7d6);--tx:light-dark(#fff,#03202f);--tt:light-dark(#e2f2f9,#10304a)}.t2{--tc:#c9a84c;--tx:#06222f;--tt:light-dark(#faf3de,#38301a)}
 .term{background:var(--tt)}.term>b{background:var(--tc);color:#fff}.pane .term{border-color:var(--tc)}
 #p-months .term:first-child{border-top:2px solid var(--tc)}
-#sems button[aria-pressed=true]{background:var(--tc)}#sems{border-color:var(--tc)}#v-in thead th{background:var(--tt);border-bottom:2px solid var(--tc)}
+#sems button[aria-pressed=true]{background:var(--tc);color:var(--tx)}#sems{border-color:var(--tc)}#v-in thead th{background:var(--tt);border-bottom:2px solid var(--tc)}
 .copyd{margin:2px 14px 14px;color:var(--blue);border-color:var(--blue)}
 .more{background:var(--panel);margin:12px 14px;border-style:dashed;border-color:var(--tc);color:light-dark(var(--tc),#fff);width:calc(100% - 28px)}
+/* ផ្ទៃប៉ោងទន់ ពណ៌ខៀវ និងមាសដូចផ្ទាំងមុខងារ */
+#v-info{--up:9px 9px 22px var(--nd),-9px -9px 22px var(--nl);--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt);padding:4px 6px 12px}
+#v-info .fill{gap:34px}#v-info .note{color:var(--nm);margin-top:22px}
+#v-info .pane{border:0;border-radius:28px;background:var(--nb);box-shadow:var(--up);overflow:hidden;padding-bottom:10px}
+#v-info .pane>h3{background:var(--side);color:var(--st);border-bottom:4px solid var(--gl);padding:10px 18px;font-size:17px}
+#v-info #i-form,#v-info #p-form{padding:18px 10px 14px}#v-info .f{color:var(--nt)}
+#v-info input{border:0;border-radius:14px;background:var(--nb);color:var(--nt);box-shadow:var(--in)}
+#v-info input::placeholder{color:var(--nm);opacity:.75}
+#v-info input:focus-visible{outline:2.5px solid var(--na);outline-offset:1px}
+#v-info input.bad{box-shadow:var(--in),0 0 0 2px var(--red)}
+#v-info .pane .term{margin:18px 18px 22px;border:0;border-radius:22px;overflow:hidden;background:var(--nb);box-shadow:6px 6px 15px var(--nd),-6px -6px 15px var(--nl)}
+#v-info .term>b{background:var(--tc);color:var(--tx)}
+#v-info .mo{border-color:color-mix(in srgb,var(--tc) 40%,transparent)!important;padding:14px 16px}
+#v-info .mo .d label{color:var(--nm)}
+#v-info button{border:0;border-radius:14px;background:var(--nb);color:var(--nt);box-shadow:4px 4px 9px var(--nd),-4px -4px 9px var(--nl)}
+#v-info button.del{color:var(--red)}#v-info button:active{box-shadow:var(--in)}#v-info button:focus-visible{outline-color:var(--na)}
+#v-info .more{margin:16px;width:calc(100% - 32px);font-weight:600}#v-info .copyd{margin:0 18px 4px;font-weight:600;border-radius:16px}
+@media(hover:hover){#v-info .more:hover,#v-info .copyd:hover{background:#c9a84c;color:#06222f}}
+@media(max-width:520px){#v-info .pane .term{margin-inline:10px}#v-info{padding-inline:2px}}
 .sign{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;text-align:center;margin-top:18px}.sign>div{flex:1 1 280px}.sign p{margin:0;min-height:1.65em}.sign b{display:block;margin-top:44px}
 @media(max-width:520px){.mo{grid-template-columns:minmax(0,1fr)}.mo .d label{grid-template-columns:minmax(0,1fr);gap:0}.mo .d input{font-size:14px;padding-inline:8px}.term{grid-template-columns:38px minmax(0,1fr)}.term>b{padding:6px}}
 
