@@ -50,7 +50,8 @@ const blank=()=>({name:'',subject:'គណិតវិទ្យា',year:'២០�
 
 let db=null,classes=new Map(),studs=new Map(),cid=null,view='in',sem=1,per=null,sort='no',off=null,ready=false,loadedStuds=false,undo=[],sig='',failed=false,dl=null,form=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('gb-'+k);localStorage.setItem('gb-'+k,v)}catch{return null}};
-cid=ls('cid');view=['info','out'].includes(ls('view'))?ls('view'):'in';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
+const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem('gb-'+k);sessionStorage.setItem('gb-'+k,v)}catch{return null}}; // បើកថ្មី ចាប់ពីទំព័រដើម
+cid=ls('cid');view=ss('view');view=['info','in','out'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
 const C=()=>classes.get(cid);
 
 /* ---------- រក្សាទុក៖ មួយឯកសារ មួយការសរសេរម្ដង ---------- */
@@ -109,7 +110,7 @@ function render(){
   $('load').hidden=ready;if(!ready)return;
   if(!classes.has(cid)){const n=order()[0];if(n)return pick(n.id);cid=null}
   const c=C();
-  $('empty').hidden=!!c;$('book').hidden=!c;
+  $('empty').hidden=!!c;if(!c)document.body.classList.remove('home');$('book').hidden=!c;
   $('tabs').innerHTML=c?order().map(k=>`<button data-c="${e(k.id)}" aria-pressed="${k.id===cid}">${e(k.name)}</button>`).join(''):'';
   for(const b of [...$('views').children,$('m-add'),$('cset')])b.disabled=!c;$('tabs').hidden=!c;
   status();if(!c)return;
@@ -117,8 +118,8 @@ function render(){
   $('demo').hidden=!c.sample;
   for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   for(const b of $('sems').children)b.setAttribute('aria-pressed',+b.dataset.s===sem);
-  $('v-in').className='t'+sem;$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
-  view==='in'?grid(c):view==='info'?info(c):out(c);
+  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';document.body.classList.toggle('home',view==='home');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
+  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):out(c);
 }
 const order=()=>[...classes.values()].sort((a,b)=>(a.t||0)-(b.t||0));
 const cols=c=>[...c['s'+sem].map(m=>[m.id,'ខែ'+m.n]),['x'+sem,'ប្រឡងឆមាស']];
@@ -170,6 +171,28 @@ function out(c){
   $('sign').innerHTML=none||!(dt.l||dt.s||c.info.teacher||has2)?'':(has2?sg(pt,c.info.ptitle||'នាយកសាលា',c.info.principal):'<div></div>')+sg(dt,'គ្រូបន្ទុកថ្នាក់',c.info.teacher);
   $('rule').textContent=`មធ្យមភាគឆមាស = មធ្យមភាគខែ × ${100-c.w}% + ប្រឡងឆមាស × ${c.w}%។ ប្រចាំឆ្នាំ = (ឆមាសទី១ + ឆមាសទី២) ÷ 2។ ពិន្ទុស្មើគ្នា មានចំណាត់ថ្នាក់ស្មើគ្នា។ និទ្ទេស៖ ${c.cut.map((t,i)=>LET[i]+' ≥ '+t+'%').join(', ')}។`;
 }
+
+/* ---------- ទំព័រដើម ---------- */
+const open_=x=>{view=x;ss('view',x);render();scrollTo(0,0)};
+let hhtml='';
+function home(c){
+  const n=studs.size,girls=[...studs.values()].filter(s=>s.sex==='ស').length,now=new Date(),iso=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),d=dayText(iso,'');
+  const P=periods(c).filter(p=>!/^(s[12]|year)$/.test(p[0])),p=[...P].reverse().find(p=>has(c,p[0])),y=p?ranking(c,p[0])[0]:[],pass=y.filter(r=>r.g<5).length;
+  const ic=q=>document.querySelector('#side '+q+' svg').outerHTML;
+  const go=[['data-go="info"','[data-v=info]','តារាងព័ត៌មាន'],['data-go="in"','[data-v=in]','បញ្ចូលពិន្ទុ'],['data-go="out"','[data-v=out]','លទ្ធផល និងចំណាត់ថ្នាក់'],['data-do="m-add"','#m-add','បន្ថែមសិស្ស'],['data-do="cset"','#cset','កំណត់ថ្នាក់'],['data-do="m-new"','#m-new','បង្កើតថ្នាក់ថ្មី']];
+  const sm=p?(c.s2.some(m=>m.id===p[0])||p[0]==='x2'?2:1):1,K=[...c['s'+sm].map(m=>[m.id,'ខែ'+m.n.replace(/^ខែ/,'')]),['x'+sm,'ប្រឡងឆមាស']];
+  const t=`<div class="hero"><div class="disc">${document.querySelector('#side .brand svg').outerHTML}</div><div><h2>សូមគោរពស្វាគមន៍${c.info.teacher?' '+e(c.info.teacher):''}</h2><p>${e(d.l)}</p><p>${e(d.s)}</p><p>ថ្នាក់ ${e(c.name)} · ${e(c.subject)} · ឆ្នាំសិក្សា ${e(c.year)}</p></div></div>
+  <div class="nums"><div><b>${loadedStuds?n:'…'}</b><span>សិស្សសរុប</span><small>ស្រី ${girls} នាក់</small></div><div><b>${p?f(mean(y.map(r=>r.v))):'–'}</b><span>មធ្យមភាគថ្នាក់</span><small>${p?e(p[1]):'មិនទាន់មានពិន្ទុ'}</small></div><div><b>${p?pass:'–'}</b><span>ជាប់មធ្យមភាគ</span><small>${p?'ក្នុងចំណោម '+y.length+' នាក់':'មិនទាន់មានពិន្ទុ'}</small></div><div><b>${p?n-y.length:'–'}</b><span>នៅខ្វះពិន្ទុ</span><small>${p?e(p[1]):'មិនទាន់មានពិន្ទុ'}</small></div></div>
+  <div class="go">${go.map(g=>`<button ${g[0]}><i>${ic(g[1])}</i>${g[2]}</button>`).join('')}</div>
+  <div class="duo"><section><h3>ការបញ្ចូលពិន្ទុ ឆមាសទី${'១២'[sm-1]}</h3>${K.map(k=>{const m=[...studs.values()].filter(s=>val(s,k[0])!=null).length;return`<button class="pr" data-go="in" data-sem="${sm}"><span>${e(k[1])}</span><u><i style="width:${n?m/n*100:0}%"></i></u><span>${m}/${n}</span></button>`}).join('')}</section>
+  <section><h3>សិស្សពូកែ${p?' '+e(p[1]):''}</h3>${p?`<ol class="top5">${y.slice(0,5).map(r=>`<li><b>${r.k}</b><button data-who="${e(r.s.id)}">${e(r.s.name)}</button><span>${f(r.v)}</span></li>`).join('')}</ol>`:'<p>បញ្ចូលពិន្ទុខែដំបូង នោះចំណាត់ថ្នាក់នឹងបង្ហាញនៅទីនេះ។</p>'}</section></div>`;
+  if(t!==hhtml){hhtml=t;$('v-home').innerHTML=t}
+}
+/* ---------- ពណ៌ភ្លឺ / ងងឹត ---------- */
+const R=document.documentElement,sys=matchMedia('(prefers-color-scheme: dark)');
+const themed=()=>{const t=R.dataset.theme||(sys.matches?'dark':'light');for(const b of document.querySelectorAll('.theme button'))b.setAttribute('aria-pressed',b.dataset.t===t)};
+document.addEventListener('click',v=>{const t=v.target.closest('.theme button')?.dataset.t;if(t){R.dataset.theme=t;ls('theme',t)}});
+new MutationObserver(themed).observe(R,{attributes:true,attributeFilter:['data-theme']});sys.addEventListener('change',themed);themed();
 
 /* ---------- តារាងបំពេញព័ត៌មាន ---------- */
 const FORM=[['teacher','ឈ្មោះគ្រូបន្ទុកថ្នាក់','អូ បូរាណ'],['school','ឈ្មោះសាលារៀន','វិទ្យាល័យ…'],['@name','ឈ្មោះថ្នាក់រៀន','១១A'],['code','លេខកូដសាលា',''],['@year','ឆ្នាំសិក្សា','២០២៦-២០២៧'],['province','ខេត្ត','កណ្ដាល'],['district','ស្រុក',''],['commune','ឃុំ',''],['phone','លេខទូរស័ព្ទ',''],['spec','ឯកទេស','គណិតវិទ្យា'],['teach','ថ្នាក់បង្រៀន','១០A ១១B'],['start','ថ្ងៃចូលរៀន','','date'],['end','ថ្ងៃបញ្ចប់','','date']];
@@ -373,7 +396,8 @@ const menu=o=>{if($('app').classList.contains('open')===o)return;$('app').classL
 $('tabs').onclick=v=>{const b=v.target.closest('button');if(b){menu(false);if(b.dataset.c!==cid)pick(b.dataset.c)}};
 $('m-new').onclick=()=>{menu(false);classDlg()};$('m-add').onclick=()=>{menu(false);addDlg()};$('burger').onclick=()=>menu(true);$('scrim').onclick=()=>menu(false);
 addEventListener('keydown',v=>{if(v.key==='Escape')menu(false)});
-$('views').onclick=v=>{const x=v.target.closest('button')?.dataset.v;if(x){menu(false);view=x;ls('view',x);render()}};
+$('v-home').addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;if(b.dataset.sem){sem=+b.dataset.sem;ls('sem',sem)}if(b.dataset.go)open_(b.dataset.go);if(b.dataset.do)$(b.dataset.do).click()});
+$('views').onclick=v=>{const x=v.target.closest('button')?.dataset.v;if(x){menu(false);open_(x)}};
 $('sems').onclick=v=>{const x=v.target.dataset.s;if(x){sem=+x;ls('sem',x);render()}};
 $('find').oninput=filter;
 $('sort').onchange=()=>{sort=$('sort').value;ls('sort',sort);render()};

@@ -1,5 +1,6 @@
 /* សៀវភៅសរសេរ៖ បន្ទាត់ខៀវ គែមក្រហម ទឹកប៊ិចខៀវ */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1430);--ink:light-dark(#131a3d,#eceefb);--soft:light-dark(#535a80,#a9b0d6);--band:light-dark(#1f35a8,#1a2670);--blue:light-dark(#1f35a8,#9fb0ff);--rule:light-dark(#c5d0f2,#2e3970);--tint:light-dark(#edf1fd,#182047);--red:light-dark(#cf1f33,#ff8290);--panel:light-dark(#fff,#161d40);--gold:#f2c75c;--side:light-dark(#182a8c,#10194f)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1430);--ink:light-dark(#131a3d,#eceefb);--soft:light-dark(#535a80,#a9b0d6);--band:light-dark(#1f35a8,#1a2670);--blue:light-dark(#1f35a8,#9fb0ff);--rule:light-dark(#c5d0f2,#2e3970);--tint:light-dark(#edf1fd,#182047);--red:light-dark(#cf1f33,#ff8290);--panel:light-dark(#fff,#161d40);--gold:#f2c75c;--side:light-dark(#182a8c,#10194f);
+--nb:light-dark(#e6e9f0,#232838);--nd:light-dark(#bcc4d4,#151824);--nl:light-dark(#fff,#31384e);--nt:light-dark(#1b2236,#eef0fa);--nm:light-dark(#545d71,#adb5cc);--na:light-dark(#0b5cc4,#86b4ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Kantumruy Pro","Noto Sans Khmer","Khmer OS Battambang",sans-serif;overflow-x:clip}
@@ -79,6 +80,42 @@ td input:hover{border-color:var(--rule)}td input:focus{background:var(--tint);ou
 tfoot td{font-weight:600;border-bottom:0;height:44px}
 @media(max-width:600px){.no,.sex{display:none}.name{width:38vw;max-width:38vw}thead .name{white-space:normal}td input{width:58px}}
 
+/* ប៊ូតុងប្ដូរពណ៌ភ្លឺ / ងងឹត */
+.theme{display:inline-flex;gap:4px;padding:4px;border-radius:24px;background:var(--nb);color:var(--nm);box-shadow:inset 3px 3px 7px var(--nd),inset -3px -3px 7px var(--nl)}
+.theme button{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:0;border-radius:20px;background:none;color:inherit;font-size:14px;line-height:1.4}
+.theme button[aria-pressed=true]{background:var(--nb);color:var(--na);font-weight:700;box-shadow:3px 3px 7px var(--nd),-2px -2px 6px var(--nl)}
+.theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* ទំព័រដើម៖ ផ្ទៃប៉ោងទន់ដូចផ្ទាំងចូលគណនី */
+body.home{background:var(--nb)}.home .bar{display:none}
+#v-home{--up:10px 10px 24px var(--nd),-10px -10px 24px var(--nl);--in:inset 5px 5px 11px var(--nd),inset -5px -5px 11px var(--nl);color:var(--nt);display:grid;gap:30px;padding:18px 6px 20px}
+.hero{display:flex;align-items:center;gap:clamp(16px,3vw,34px);padding:clamp(20px,3vw,34px);border-radius:32px;box-shadow:var(--up)}
+.hero .disc{flex:none;width:clamp(76px,11vw,118px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;box-shadow:var(--up)}
+.hero .disc svg{width:58%;height:auto}
+.hero h2{font-size:clamp(20px,3vw,30px)}.hero p{margin:2px 0 0;color:var(--nm)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.nums div{padding:18px 14px;border-radius:24px;box-shadow:var(--up);text-align:center}
+.nums b{display:block;font-size:clamp(26px,3.6vw,38px);line-height:1.25;color:var(--na);font-variant-numeric:tabular-nums}
+.nums span{display:block;font-size:14px;line-height:1.55}.nums small{display:block;font-size:13px;color:var(--nm)}
+.go{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+#v-home button{border:0;background:var(--nb);color:var(--nt);box-shadow:7px 7px 16px var(--nd),-7px -7px 16px var(--nl)}
+#v-home button:hover{box-shadow:4px 4px 9px var(--nd),-4px -4px 9px var(--nl)}#v-home button:active{box-shadow:var(--in)}
+#v-home button:focus-visible{outline-color:var(--na)}
+#v-home .go button{display:flex;align-items:center;gap:14px;min-height:88px;padding:14px 18px;border-radius:22px;text-align:start;font-weight:600;line-height:1.5}
+.go i{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:var(--na);box-shadow:var(--in)}
+.go svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
+.duo section{padding:22px clamp(16px,2.4vw,26px);border-radius:28px;box-shadow:var(--up)}
+.duo h3{margin:0 0 12px;font:600 17px/1.6 "Kantumruy Pro",sans-serif}
+#v-home .pr{display:grid;grid-template-columns:minmax(70px,104px) minmax(0,1fr) 52px;gap:12px;align-items:center;width:100%;min-height:44px;padding:0 6px;border-radius:12px;box-shadow:none;text-align:start;font-weight:400}
+#v-home .pr:hover{color:var(--na)}.pr u{display:block;height:14px;border-radius:8px;box-shadow:var(--in);overflow:hidden;text-decoration:none}
+.pr u i{display:block;height:100%;border-radius:8px;background:var(--na)}.pr span:last-child{text-align:end;font-size:14px;font-variant-numeric:tabular-nums}
+.top5{list-style:none;margin:0;padding:0}.top5 li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px}
+.top5 b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--na);box-shadow:3px 3px 8px var(--nd),-3px -3px 8px var(--nl)}
+#v-home .top5 button{box-shadow:none;background:none;padding:0;min-height:44px;text-align:start}#v-home .top5 button:hover{text-decoration:underline}
+.top5 span{font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.go{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.nums,.go{gap:16px}#v-home .go button{flex-direction:column;text-align:center;padding:16px 8px;gap:8px}.hero{flex-direction:column;text-align:center}.theme button{padding:4px 11px}.head{flex-wrap:wrap}}
 /* តារាងបំពេញព័ត៌មាន */
 .fill{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 #i-form,#p-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding:10px 0 12px}

@@ -10,7 +10,7 @@ let sb, me, gen = 0, flying = 0;
 /* ---------- ផ្ទាំងចូលគណនី ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
 /* ផ្ទាំងចូលគណនី៖ ផ្ទៃប៉ោងទន់ (neumorphism) */
-#gate{--b:#e6e9f0;--dk:#bcc4d4;--lt:#fff;--tx:#1b2236;--mu:#5b6478;--ac:#0b5cc4;color-scheme:light;position:fixed;inset:0;z-index:20;overflow:hidden auto;display:grid;place-items:center;padding:24px 16px;background:var(--b);color:var(--tx)}
+#gate{--b:var(--nb);--dk:var(--nd);--lt:var(--nl);--tx:var(--nt);--mu:var(--nm);--ac:var(--na);position:fixed;inset:0;z-index:20;overflow:hidden auto;display:grid;place-items:center;padding:72px 16px 24px;background:var(--b);color:var(--tx)}
 #gate .orb{position:absolute;border-radius:50%;background:var(--b);box-shadow:14px 14px 30px var(--dk),-14px -14px 30px var(--lt)}
 #gate .orb:nth-of-type(1){width:230px;height:230px;left:max(-70px,calc(50% - 510px));top:8%}
 #gate .orb:nth-of-type(2){width:72px;height:72px;left:min(calc(100% - 62px),calc(50% + 290px));top:20%}
@@ -38,7 +38,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #gate .fld button[aria-pressed=true]{color:var(--ac)}
 #gate .keep{display:flex;gap:10px;align-items:center;min-height:44px;margin:-8px 0 4px;font-size:15px;color:var(--mu);cursor:pointer}
 #gate .keep input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--ac)}
-#gate .err{color:#b3142a;margin:4px 0 0;font-size:15px}#gate .err:empty{display:none}
+#gate .theme{position:absolute;top:16px;right:16px;z-index:1}#gate .theme button{width:auto;min-height:40px;margin:0;border-radius:20px;color:inherit}#gate .theme button[aria-pressed=false]{box-shadow:none;font-weight:500}#gate .theme button[aria-pressed=true]{color:var(--ac)}
+#gate .err{color:light-dark(#b3142a,#ff9aa6);margin:4px 0 0;font-size:15px}#gate .err:empty{display:none}
 #gate .no{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:24px;font-size:15px;color:var(--mu)}
 #gate .no button{width:52px;min-height:52px;height:52px;flex:none;margin:0;padding:0;border-radius:50%;font-size:28px;line-height:1;font-weight:400}
 #gate .hint{margin:14px 0 0;font-size:15px;color:var(--tx)}
@@ -51,8 +52,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 </style>`);
 const gate = document.createElement('div'); gate.id = 'gate';
 gate.innerHTML = `<div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="box">
-  <div class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V7.500a4.500 4.500 0 0 1 9 0V11" fill="none" stroke="#0b6bea" stroke-width="2.600"/><rect x="4.500" y="10" width="15" height="12" rx="2.400" fill="#0b6bea"/></svg></div>
+  <div class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V7.500a4.500 4.500 0 0 1 9 0V11" fill="none" stroke="var(--ac)" stroke-width="2.600"/><rect x="4.500" y="10" width="15" height="12" rx="2.400" fill="var(--ac)"/></svg></div>
   <h1>សូមគោរពស្វាគមន៍</h1><p class="sub">ចូលគណនីដើម្បីបើកប្រព័ន្ធគ្រប់គ្រងពិន្ទុ</p><div id="g-in"></div></div>`;
+gate.append(document.querySelector('.head .theme').cloneNode(true));
 document.body.append(gate);
 const inn = gate.querySelector('#g-in');
 const say = (t, retry) => { inn.innerHTML = '<div class="card"><p role="alert"></p></div>'; inn.querySelector('p').textContent = t;
