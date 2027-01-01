@@ -110,7 +110,8 @@ function render(){
   if(!classes.has(cid)){const n=order()[0];if(n)return pick(n.id);cid=null}
   const c=C();
   $('empty').hidden=!!c;$('book').hidden=!c;
-  $('tabs').innerHTML=c?order().map(k=>`<button data-c="${e(k.id)}" aria-pressed="${k.id===cid}">${e(k.name)}</button>`).join('')+'<button data-c="">+ ថ្នាក់ថ្មី</button>':'';
+  $('tabs').innerHTML=c?order().map(k=>`<button data-c="${e(k.id)}" aria-pressed="${k.id===cid}">${e(k.name)}</button>`).join(''):'';
+  for(const b of [...$('views').children,$('m-add'),$('cset')])b.disabled=!c;$('tabs').hidden=!c;
   status();if(!c)return;
   $('cname').innerHTML=e(c.name)+`<small>${e(c.subject)} · ឆ្នាំសិក្សា ${e(c.year)} · សិស្ស ${studs.size} នាក់ ស្រី ${[...studs.values()].filter(s=>s.sex==='ស').length}</small>`;
   $('demo').hidden=!c.sample;
@@ -294,13 +295,16 @@ async function clip(t){try{await navigator.clipboard.writeText(t);toast('បា�
 function rows(){const c=C(),[y,n]=ranking(c,per);return[['ចំណាត់ថ្នាក់','ឈ្មោះសិស្ស','ភេទ','ពិន្ទុ','និទ្ទេស','មូលវិចារ'],...[...y,...n].map(r=>[r.k??'',r.s.name,r.s.sex,r.v??'',r.v==null?'':LET[r.g],r.v==null?'ខ្វះពិន្ទុ':LAB[r.g]])].map(r=>r.map(x=>/^[=+\-@]/.test(x)?"'"+x:x))}
 
 /* ---------- ព្រឹត្តិការណ៍ ---------- */
-$('tabs').onclick=v=>{const b=v.target.closest('button');if(b)b.dataset.c?b.dataset.c!==cid&&pick(b.dataset.c):classDlg()};
-$('views').onclick=v=>{const x=v.target.dataset.v;if(x){view=x;ls('view',x);render()}};
+const menu=o=>{if($('app').classList.contains('open')===o)return;$('app').classList.toggle('open',o);$('burger').setAttribute('aria-expanded',o);(o?$('views').querySelector('button:enabled')||$('m-new'):$('burger')).focus()};
+$('tabs').onclick=v=>{const b=v.target.closest('button');if(b){menu(false);if(b.dataset.c!==cid)pick(b.dataset.c)}};
+$('m-new').onclick=()=>{menu(false);classDlg()};$('m-add').onclick=()=>{menu(false);addDlg()};$('burger').onclick=()=>menu(true);$('scrim').onclick=()=>menu(false);
+addEventListener('keydown',v=>{if(v.key==='Escape')menu(false)});
+$('views').onclick=v=>{const x=v.target.closest('button')?.dataset.v;if(x){menu(false);view=x;ls('view',x);render()}};
 $('sems').onclick=v=>{const x=v.target.dataset.s;if(x){sem=+x;ls('sem',x);render()}};
 $('find').oninput=filter;
 $('sort').onchange=()=>{sort=$('sort').value;ls('sort',sort);render()};
 $('per').onchange=()=>{per=$('per').value;out(C())};
-$('add').onclick=()=>addDlg();$('cset').onclick=()=>classDlg(cid);$('e-new').onclick=()=>classDlg();$('e-demo').onclick=demo;
+$('add').onclick=()=>addDlg();$('cset').onclick=()=>{menu(false);classDlg(cid)};$('e-new').onclick=()=>classDlg();$('e-demo').onclick=demo;
 $('undo').onclick=()=>{undo.pop()?.();render()};
 $('copy').onclick=()=>clip(rows().map(r=>r.join('\t')).join('\n'));
 $('csv').onclick=async()=>{const c=C(),n=periods(c).find(p=>p[0]===per)[1];
