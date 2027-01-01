@@ -51,7 +51,7 @@ const blank=()=>({name:'',subject:'គណិតវិទ្យា',year:'២០�
 let db=null,classes=new Map(),studs=new Map(),cid=null,view='in',sem=1,per=null,sort='no',off=null,ready=false,loadedStuds=false,undo=[],sig='',failed=false,dl=null,form=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('gb-'+k);localStorage.setItem('gb-'+k,v)}catch{return null}};
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem('gb-'+k);sessionStorage.setItem('gb-'+k,v)}catch{return null}}; // បើកថ្មី ចាប់ពីទំព័រដើម
-cid=ls('cid');view=ss('view');view=['info','prof','in','out'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
+cid=ls('cid');view=ss('view');view=['info','prof','docs','in','out'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
 const C=()=>classes.get(cid);
 
 /* ---------- រក្សាទុក៖ មួយឯកសារ មួយការសរសេរម្ដង ---------- */
@@ -118,8 +118,8 @@ function render(){
   $('demo').hidden=!c.sample;
   for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   for(const b of $('sems').children)b.setAttribute('aria-pressed',+b.dataset.s===sem);
-  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-prof').hidden=view!=='prof';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='prof');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
-  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='prof'?prof(c):out(c);
+  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-prof').hidden=view!=='prof';$('v-docs').hidden=view!=='docs';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='prof'||view==='docs');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
+  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='prof'?prof(c):view==='docs'?docs(c):out(c);
 }
 const order=()=>[...classes.values()].sort((a,b)=>(a.t||0)-(b.t||0));
 const cols=c=>[...c['s'+sem].map(m=>[m.id,'ខែ'+m.n]),['x'+sem,'ប្រឡងឆមាស']];
@@ -244,7 +244,8 @@ function toDay(v){
   const x=new Date(Date.UTC(+y,o-1,+d));return x.getUTCMonth()===o-1&&x.getUTCDate()===+d?x.toISOString().slice(0,10):t;
 }
 const clean=s=>String(s??'').replace(/[\u200b\u200c\ufeff]/g,'').replace(/\s+/g,' ').trim();
-const same=s=>clean(s).replace(/ /g,'').normalize('NFC').toLowerCase();
+// «ស៊ី» និង «សុី» មើលទៅដូចគ្នា តែវាយខុសគ្នា
+const same=s=>clean(s).replace(/ /g,'').normalize('NFC').toLowerCase().replace(/[\u17c9\u17ca](?=[\u17b7-\u17ba\u17be])/g,'\u17bb').replace(/្ត/g,'្ដ');
 function readRows(R){
   R=R.map(r=>r.map(v=>v instanceof Date||typeof v==='number'?v:clean(v)));
   const T=v=>String(v instanceof Date?'':v??'').replace(/ /g,'').replace(/ម្តាយ/g,'ម្ដាយ');
@@ -342,11 +343,11 @@ function gsheet(){
     if(b.isConnected){b.disabled=false;b.textContent='បន្ត'}};
 }
 /* ទាញយក A3 */
-const fname=x=>`បញ្ជីប្រវត្តិរូបសិស្ស ${C().name}.${x}`.replace(/[\\/:*?"<>|]/g,'-');
+const fname=(x,n='បញ្ជីប្រវត្តិរូបសិស្ស')=>`${n} ${C().name}.${x}`.replace(/[\\/:*?"<>|]/g,'-');
 const meta=()=>{const c=C(),L=list();return{c,L,line:[`ថ្នាក់ទី ${c.name}`,`សិស្សសរុប ${L.length} នាក់`,`ស្រី ${L.filter(s=>s.sex==='ស').length} នាក់`,`ឆ្នាំសិក្សា ${c.year}`],today:(()=>{const d=new Date();return dayText([d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),c.info.commune)})()}};
-async function save(x,data,b){
+async function save(x,data,b,n){
   const o=b.textContent;b.disabled=true;b.textContent='កំពុងរៀបចំ…';
-  try{if(!dl)throw new Error('no');const d=await data();await dl.save({filename:fname(x),data:d});toast('ឯកសារ A3 រួចរាល់')}
+  try{if(!dl)throw new Error('no');const d=await data();await dl.save({filename:fname(x,n),data:d});toast('ឯកសាររួចរាល់')}
   catch(z){console.error(z);toast(z?.message==='lib'?'ទាញយកកម្មវិធី Excel មិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត។':'មិនបានទាញយកឯកសារទេ')}
   b.textContent=o;b.disabled=false;
 }
@@ -367,12 +368,11 @@ async function xlsx(){
   S(r,20,n,today.l);S(r+1,20,n,today.s);S(r+2,2,10,c.info.ptitle||'នាយកសាលា',{bold:true});S(r+2,20,n,'គ្រូបន្ទុកថ្នាក់',{bold:true});S(r+6,2,10,c.info.principal,{bold:true});S(r+6,20,n,c.info.teacher,{bold:true});
   return new Blob([await z.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
-async function pdf(){
-  // គូរលើ canvas ដើម្បីឲ្យជើងអក្សរខ្មែរត្រឹមត្រូវ រួចដាក់ចូល PDF A3 ផ្ដេក (420 × 297 mm)
-  const{c,L,line,today}=meta(),q=200/25.4,W=420,H=297,M=8,B='"Kantumruy Pro","Khmer OS Battambang",sans-serif',T='Moul,"Khmer OS Muol Light",serif';
+// គូរលើ canvas ដើម្បីឲ្យជើងអក្សរខ្មែរត្រឹមត្រូវ រួចដាក់ចូល PDF (ខ្នាតជា mm)
+async function kit(W,H){
+  const q=200/25.4,M=8,B='"Kantumruy Pro","Khmer OS Battambang",sans-serif',T='Moul,"Khmer OS Muol Light",serif';
   await Promise.all([`400 20px "Kantumruy Pro"`,`700 20px "Kantumruy Pro"`,`20px Moul`].map(f=>document.fonts.load(f,'កខ្មែរ A1').catch(()=>{})));
   const cv=document.createElement('canvas');cv.width=Math.round(W*q);cv.height=Math.round(H*q);const g=cv.getContext('2d'),pages=[];
-  const no=8,sum=PC.reduce((a,p)=>a+p[3],no),K=(W-2*M)/sum,cw=[no,...PC.map(p=>p[3])].map(x=>x*K),cx=cw.reduce((a,w)=>[...a,a.at(-1)+w],[M]);
   const font=(s,b,f)=>g.font=`${b?700:400} ${s*q}px ${f||B}`;
   const seg=window.Intl?.Segmenter?new Intl.Segmenter('km',{granularity:'word'}):null;
   function text(t,x,y,w,h,{s=2.75,b=false,al='center',col='#10222c',f}={}){
@@ -383,25 +383,143 @@ async function pdf(){
     const lh=z*1.42,X=(al==='center'?x+w/2:x+.8)*q;a.slice(0,2).forEach((v,i)=>g.fillText(v,X,(y+h/2+(i-(Math.min(a.length,2)-1)/2)*lh)*q,px));
   }
   const rect=(x,y,w,h,fill)=>{if(fill){g.fillStyle=fill;g.fillRect(x*q,y*q,w*q,h*q)}g.strokeStyle='#7f9ba8';g.lineWidth=.18*q;g.strokeRect(x*q,y*q,w*q,h*q)};
-  const head=y=>{const P={b:true,col:'#fff',s:2.7},C0='#0078a4';rect(cx[0],y,cw[0],14,C0);text('ល.រ',cx[0],y,cw[0],14,P);let k=1;
-    for(const G of groups()){const n=G.c.length,w=cx[k+n]-cx[k];if(n===1){rect(cx[k],y,w,14,C0);text(G.n,cx[k],y,w,14,P)}else{rect(cx[k],y,w,7,C0);text(G.n,cx[k],y,w,7,P);for(let i=0;i<n;i++){if(!G.c[i][2])continue;const two=G.c[i+1]&&!G.c[i+1][2]?2:1,v=cx[k+i+two]-cx[k+i];rect(cx[k+i],y+7,v,7,C0);text(G.c[i][2],cx[k+i],y+7,v,7,P)}}k+=n}return y+14};
-  const rh=7.3,SG=42;let i=0,pg=0,sgn=false;const slots=[];
-  {let n=L.length,y=M+27+14;while(true){const room=Math.floor((H-10-y)/rh),t=Math.min(n,room);slots.push(t);n-=t;y+=t*rh;if(!n){if(y+SG>H-8)slots.push(0);break}y=M+14}}
-  for(const t of slots){
-    g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);let y=M;
-    if(!pg){text('បញ្ជីប្រវត្តិរូបសិស្ស',M,y,W-2*M,14,{s:6.4,f:T,col:'#005a7d'});text([c.info.school,...line].filter(Boolean).join('      '),M,y+15,W-2*M,8,{s:3.8,b:true});y+=27}
-    if(t||!pg){y=head(y);for(let r=0;r<t;r++,i++,y+=rh){const s=L[i];[i+1,...PC.map(p=>pshow(s,p[0]))].forEach((v,j)=>{rect(cx[j],y,cw[j],rh,i%2?'#eaf5fa':'#fff');text(v,cx[j],y,cw[j],rh,{al:j>1&&j<6?'left':'center'})})}}
-    pg++;
-    if(pg===slots.length){y+=4;const R=W-M-130,l=M+10;text(today.l,R,y,130,6,{s:3.5});text(today.s,R,y+6,130,6,{s:3.5});text(c.info.ptitle||'នាយកសាលា',l,y+12,110,7,{s:3.8,b:true});text('គ្រូបន្ទុកថ្នាក់',R,y+12,130,7,{s:3.8,b:true});text(c.info.principal,l,y+31,110,7,{s:3.8,b:true});text(c.info.teacher,R,y+31,130,7,{s:3.8,b:true})}
-    text(`${pg} / ${slots.length}`,M,H-7,W-2*M,5,{s:2.8,col:'#4b616c'});
-    pages.push(new Uint8Array(await(await new Promise(r=>cv.toBlob(r,'image/jpeg',.93))).arrayBuffer()));
-  }
+  const blank=()=>{g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height)};
+  const tick=(x,y,w,h)=>{const u=Math.min(w,h)*.32,X=x+w/2,Y=y+h/2;g.strokeStyle='#0b6b2e';g.lineWidth=.5*q;g.beginPath();g.moveTo((X-u)*q,Y*q);g.lineTo((X-u*.25)*q,(Y+u*.7)*q);g.lineTo((X+u)*q,(Y-u*.8)*q);g.stroke()};
+  const push=async()=>{pages.push(new Uint8Array(await(await new Promise(r=>cv.toBlob(r,'image/jpeg',.93))).arrayBuffer()))};
+  const done=()=>{
   const E=new TextEncoder(),out=[],off=[];let len=0;const add=x=>{const u=typeof x==='string'?E.encode(x):x;out.push(u);len+=u.length},obj=(n,x)=>{off[n]=len;add(n+' 0 obj\n'+x)};
   const pw=(W/25.4*72).toFixed(2),ph=(H/25.4*72).toFixed(2),N=pages.length;
   add('%PDF-1.4\n%\u00e2\u00e3\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');obj(2,`<</Type/Pages/Count ${N}/Kids[${pages.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>\nendobj\n`);
   pages.forEach((d,i)=>{const n=3+i*3,s=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>\nendobj\n`);obj(n+1,`<</Length ${s.length}>>stream\n${s}\nendstream\nendobj\n`);obj(n+2,`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>stream\n`);add(d);add('\nendstream\nendobj\n')});
   const x=len,n=3+N*3;add(`xref\n0 ${n}\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
   return new Blob(out,{type:'application/pdf'});
+  };
+  return{g,q,T,text,rect,blank,tick,push,done};
+}
+async function pdf(){
+  const{c,L,line,today}=meta(),W=420,H=297,M=8,{text,rect,blank,push,done,T}=await kit(W,H);
+  const no=8,sum=PC.reduce((a,p)=>a+p[3],no),K=(W-2*M)/sum,cw=[no,...PC.map(p=>p[3])].map(x=>x*K),cx=cw.reduce((a,w)=>[...a,a.at(-1)+w],[M]);
+  const head=y=>{const P={b:true,col:'#fff',s:2.7},C0='#0078a4';rect(cx[0],y,cw[0],14,C0);text('ល.រ',cx[0],y,cw[0],14,P);let k=1;
+    for(const G of groups()){const n=G.c.length,w=cx[k+n]-cx[k];if(n===1){rect(cx[k],y,w,14,C0);text(G.n,cx[k],y,w,14,P)}else{rect(cx[k],y,w,7,C0);text(G.n,cx[k],y,w,7,P);for(let i=0;i<n;i++){if(!G.c[i][2])continue;const two=G.c[i+1]&&!G.c[i+1][2]?2:1,v=cx[k+i+two]-cx[k+i];rect(cx[k+i],y+7,v,7,C0);text(G.c[i][2],cx[k+i],y+7,v,7,P)}}k+=n}return y+14};
+  const rh=7.3,SG=42;let i=0,pg=0,sgn=false;const slots=[];
+  {let n=L.length,y=M+27+14;while(true){const room=Math.floor((H-10-y)/rh),t=Math.min(n,room);slots.push(t);n-=t;y+=t*rh;if(!n){if(y+SG>H-8)slots.push(0);break}y=M+14}}
+  for(const t of slots){
+    blank();let y=M;
+    if(!pg){text('បញ្ជីប្រវត្តិរូបសិស្ស',M,y,W-2*M,14,{s:6.4,f:T,col:'#005a7d'});text([c.info.school,...line].filter(Boolean).join('      '),M,y+15,W-2*M,8,{s:3.8,b:true});y+=27}
+    if(t||!pg){y=head(y);for(let r=0;r<t;r++,i++,y+=rh){const s=L[i];[i+1,...PC.map(p=>pshow(s,p[0]))].forEach((v,j)=>{rect(cx[j],y,cw[j],rh,i%2?'#eaf5fa':'#fff');text(v,cx[j],y,cw[j],rh,{al:j>1&&j<6?'left':'center'})})}}
+    pg++;
+    if(pg===slots.length){y+=4;const R=W-M-130,l=M+10;text(today.l,R,y,130,6,{s:3.5});text(today.s,R,y+6,130,6,{s:3.5});text(c.info.ptitle||'នាយកសាលា',l,y+12,110,7,{s:3.8,b:true});text('គ្រូបន្ទុកថ្នាក់',R,y+12,130,7,{s:3.8,b:true});text(c.info.principal,l,y+31,110,7,{s:3.8,b:true});text(c.info.teacher,R,y+31,130,7,{s:3.8,b:true})}
+    text(`${pg} / ${slots.length}`,M,H-7,W-2*M,5,{s:2.8,col:'#4b616c'});
+    await push();
+  }
+  return done();
+}
+
+/* ---------- បញ្ជី និងឯកសារ៖ បញ្ជីឈ្មោះ អាណាព្យាបាល ខ្ចីសៀវភៅ ---------- */
+const BOOKS=[['kh','ខ្មែរ'],['Ma','គណិតមូលដ្ឋាន'],['Sa','គណិតខ្ពស់'],['Ph','រូប'],['Ch','គីមី'],['Bi','ជីវ'],['Ea','ផែនដី'],['Mo','សីលធម៌'],['Ge','ភូមិ'],['Hi','ប្រវត្តិ'],['En','អង់គ្លេស'],['Ec','សេដ្ឋកិច្ច'],['Fr','បារាំង'],['Ict','បច្ចេកវិទ្យា']];
+const DOCS=[['list','បញ្ជីឈ្មោះសិស្ស'],['two','បញ្ជីឈ្មោះ ២ ជួរ'],['par','បញ្ជីអាណាព្យាបាល'],['book','បញ្ជីខ្ចីសៀវភៅ']];
+let dk=DOCS.some(d=>d[0]===ls('doc'))?ls('doc'):'list',dsig='';
+const books=s=>new Set((s.p?.bk||'').split(',').filter(Boolean));
+const ymd=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+function docDate(c){const a=c.dates.doc;return a?.l||a?.s?a:dayText(ymd(new Date()),c.info.commune)}
+/* col: h ចំណងជើង, sub ចំណងជើងរង, join ភ្ជាប់នឹងជួរមុន, w ទទឹង mm, v តម្លៃ, ed វាយបាន, bk សៀវភៅ */
+function doc_(k){
+  const c=C(),L=[...studs.values()].sort((a,b)=>a.no-b.no),N=L.length,F=L.filter(s=>s.sex==='ស').length,I=c.info,D=docDate(c),dot='................';
+  const city=I.district?(/^(ក្រុង|ស្រុក|ខណ្ឌ)/.test(I.district)?'':'ក្រុង')+I.district:dot,school=I.school||dot;
+  const lng=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);return m?`${+m[3]} ${YEAR[m[2]-1]} ${m[1]}`:v},sl=v=>dmy(v).replace(/-/g,' / '),ds=v=>dmy(v).replace(/-/g,' - ');
+  const no=o=>({h:'ល.រ',w:8,v:(s,i)=>i+1,o}),nm=(h,o,a,b)=>[{h,w:a,al:'left',v:s=>pval(s,'ln'),o},{join:1,w:b,al:'left',v:s=>pval(s,'fn'),o}],sx=o=>({h:'ភេទ',w:8,v:s=>s.sex,o});
+  const T=t=>({t,m:1}),teach=[D.l,D.s,T('គ្រូទទួលបន្ទុកថ្នាក់'),'','','',I.teacher||''];
+  const seen=(t,x)=>['បានឃើញ និងឯកភាព','ថ្ងៃ...............ខែ..............ឆ្នាំ................ព.ស.២៥៧...',`${x||dot}, ថ្ងៃទី.........ខែ..............ឆ្នាំ២០២...`,T(t)];
+  const count=`បញ្ឈប់បញ្ជីត្រឹមលេខរៀងទី ${kh(N)}        សិស្សសរុបមាន ${kh(N)} នាក់   ស្រី ${kh(F)} នាក់`;
+  const base={c,L,rows:N,at:(o,r)=>r,left:[city,school],min:3.85,W:210,H:297};
+  const cls=c.name,yr=c.year;
+  if(k==='list')return{...base,name:'បញ្ជីឈ្មោះសិស្ស',title:[`បញ្ជីរាយនាមសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ${yr}`],two:1,count,
+    cols:[no(),...nm('គោត្តនាម-នាម',0,15,23),sx(),{h:'ថ្ងៃខែឆ្នាំកំណើត',w:26,v:s=>lng(pval(s,'dob'))},...[['ed','សម័យប្រឡង',25],['ec','មណ្ឌល',32],['er','បន្ទប់',13],['es','លេខតុ',13]].map(([f,t,w])=>({h:'ប្រឡងសញ្ញាបត្រមធ្យមសិក្សាបឋមភូមិ',sub:t,w,v:s=>f==='ed'?ds(pval(s,f)):pval(s,f)})),{h:'ផ្សេងៗ',w:23,ed:'nt',v:s=>s.p?.nt||''}],
+    foot:[seen('ប្រធានមន្ទីរ',I.province),['','បានឃើញ និងឯកភាព',T('នាយក'),'','','',I.principal||''],teach]};
+  if(k==='two'){const h=Math.ceil(N/2),side=o=>[no(o),...nm('គោត្តនាម និង នាម',o,14,19),sx(o),{h:'ថ្ងៃខែឆ្នាំកំណើត',w:23,o,v:s=>sl(pval(s,'dob'))},{h:'អតីតសិស្ស',w:13,o,v:s=>pval(s,'ex')},{h:'ផ្សេងៗ',w:12,o,v:()=>''}];
+    return{...base,name:'បញ្ជីឈ្មោះសិស្ស ២ជួរ',rows:h,at:(o,r)=>o&&r+h<N?r+h:o?-1:r,max:6.6,title:[`បញ្ជីរាយនាមសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ៖ ${yr}`],cols:[...side(0),...side(1)],foot:[[...seen('នាយកវិទ្យាល័យ',I.commune),'','','',I.principal||''],teach]}}
+  if(k==='par')return{...base,name:'បញ្ជីអាណាព្យាបាលសិស្ស',title:[`បញ្ជីរាយនាមអាណាព្យាបាលសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ${yr}`],two:1,count,
+    cols:[no(),...nm('គោត្តនាម-នាម',0,15,23),sx(),{h:'ឈ្មោះអាណាព្យាបាលសិស្ស (Telegram)',w:46,ed:'tn',v:s=>s.p?.tn||''},{h:'លេខទូរសព្ទ',sub:'Telegram',w:25,ed:'tp',v:s=>s.p?.tp||''},{h:'លេខទូរសព្ទ',sub:'ឪពុក',w:25,v:s=>pval(s,'pf')},{h:'លេខទូរសព្ទ',sub:'ម្ដាយ',w:25,v:s=>pval(s,'pm')},{h:'ផ្សេងៗ',w:20,ed:'pn',v:s=>s.p?.pn||''}],
+    foot:[[...seen('នាយកវិទ្យាល័យ',I.province),'','','',I.principal||''],teach]};
+  return{...base,name:'បញ្ជីខ្ចីសៀវភៅ',W:297,H:210,min:5,max:6.6,left:[city,'ការិយាល័យអប់រំ យុវជន និងកីឡា',school,`ថ្នាក់ទី ${cls}`],title:['តារាងសិស្សខ្ចីសៀវភៅ',`ឆ្នាំសិក្សា ៖ ${yr}`],two:1,
+    cols:[no(),...nm('គោត្តនាម នាមសិស្ស',0,19,27),...BOOKS.map(([b,t])=>({h:t,sub:b,w:13.6,bk:b,v:s=>books(s).has(b)?'✓':''})),{h:'ហត្ថលេខា',w:26,v:()=>''}],
+    total:['សរុប',...BOOKS.map(([b])=>L.filter(s=>books(s).has(b)).length)],
+    foot:[['','បានឃើញ និងឯកភាព',T('នាយក'),'','','',I.principal||''],[`ធ្វើនៅ${I.commune||dot} , ថ្ងៃទី.........ខែ..............ឆ្នាំ២០.......`,'',T('គ្រូទទួលបន្ទុកថ្នាក់'),'','','',I.teacher||'']]};
+}
+function heads(d){ // ក្រឡាចំណងជើង៖ {x, n ជួរឈរ, r ជួរដេក, rs, t}
+  const o=[],K=d.cols,R=d.two?2:1;
+  for(let i=0;i<K.length;){let n=1;if(K[i].sub===undefined){while(K[i+n]?.join)n++;o.push({x:i,n,r:0,rs:R,t:K[i].h})}
+    else{while(K[i+n]?.sub!==undefined&&K[i+n].h===K[i].h)n++;o.push({x:i,n,r:0,rs:1,t:K[i].h,bk:K[i].bk});for(let j=0;j<n;j++)o.push({x:i+j,n:1,r:1,rs:1,t:K[i+j].sub})}i+=n}
+  return o;
+}
+const cellv=(d,k,r)=>{const i=d.at(k.o||0,r),s=d.L[i];return s?k.v(s,i):''};
+function docs(c){
+  for(const b of $('d-tabs').children)b.setAttribute('aria-pressed',b.dataset.d===dk);
+  const s=JSON.stringify([cid,dk,loadedStuds,c.name,c.year,c.info,c.dates.doc,[...studs.values()].map(x=>[x.id,x.no,x.name,x.sex,x.p])]);
+  $('d-x').disabled=$('d-pdf').disabled=!studs.size;if($('d-date')!==document.activeElement)$('d-date').value=c.dates.doc?.d||ymd(new Date());
+  if(s===dsig||(dsig&&$('paper').contains(document.activeElement)&&document.activeElement.matches('input')))return;dsig=s;
+  const need=[['school','ឈ្មោះសាលា'],['district','ស្រុក/ក្រុង'],['commune','ឃុំ'],['teacher','ឈ្មោះគ្រូ']].filter(x=>!c.info[x[0]]).map(x=>x[1]);
+  $('d-need').hidden=!need.length;$('d-need').firstChild.textContent=`នៅខ្វះ ${need.join(', ')} លើឯកសារ។ `;
+  $('d-hint').textContent=dk==='book'?'ចុចក្នុងប្រអប់ ដើម្បីដាក់ ឬដកសញ្ញាធីក។ ចុចឈ្មោះសៀវភៅ ដើម្បីធីកសិស្សទាំងអស់ម្ដង។':dk==='par'?'វាយឈ្មោះ និងលេខ Telegram អាណាព្យាបាល ផ្ទាល់ក្នុងតារាង។ លេខឪពុកម្ដាយយកពីប្រវត្តិរូប។':dk==='list'?'ជួរ «ផ្សេងៗ» វាយផ្ទាល់បាន។ ព័ត៌មានផ្សេងទៀតយកពីប្រវត្តិរូបសិស្ស។':'ទិន្នន័យទាំងអស់យកពីប្រវត្តិរូបសិស្ស។';
+  if(!studs.size){$('paper').innerHTML=`<p style="padding:40px;text-align:center">${loadedStuds?'មិនទាន់មានសិស្សទេ។':'កំពុងបើកបញ្ជីសិស្ស…'}</p>`;return}
+  const d=doc_(dk),H=heads(d),sum=d.cols.reduce((a,k)=>a+k.w,0),th=r=>H.filter(h=>h.r===r).map(h=>`<th colspan="${h.n}" rowspan="${h.rs}">${h.bk?`<button data-all="${h.bk}">${e(h.t)}</button>`:e(h.t)}</th>`).join('');
+  const ln=l=>typeof l==='object'?`<p class="mu">${e(l.t)}</p>`:`<p>${e(l)}</p>`;
+  $('paper').className=d.W>d.H?'wide':'';
+  $('paper').innerHTML=`<div class="ph"><p class="mu">ព្រះរាជាណាចក្រកម្ពុជា</p><p class="mu">ជាតិ សាសនា ព្រះមហាក្សត្រ</p><div class="orn"></div><div class="lf">${d.left.map(x=>`<p class="mu">${e(x)}</p>`).join('')}</div>${d.title.map(x=>`<p class="mu tt">${e(x)}</p>`).join('')}</div>
+  <table><colgroup>${d.cols.map(k=>`<col style="width:${k.w/sum*100}%">`).join('')}</colgroup><thead><tr>${th(0)}</tr>${d.two?`<tr>${th(1)}</tr>`:''}</thead><tbody>${Array.from({length:d.rows},(_,r)=>`<tr>${d.cols.map(k=>{const s=d.L[d.at(k.o||0,r)],v=cellv(d,k,r);
+    return k.bk?`<td class="bk"><button data-bk="${k.bk}" data-s="${e(s.id)}" aria-pressed="${!!v}" aria-label="${e(s.name+' '+k.h)}">${v}</button></td>`:k.ed?`<td class="ed"><input data-ed="${k.ed}" data-s="${e(s.id)}" value="${e(v)}" maxlength="80" aria-label="${e(s.name+' '+(k.sub||k.h))}"></td>`:`<td${k.al?' class="l"':''}>${e(v)}</td>`}).join('')}</tr>`).join('')}</tbody>${d.total?`<tfoot><tr><td colspan="3">${d.total[0]}</td>${d.total.slice(1).map((n,i)=>`<td data-tot="${BOOKS[i][0]}">${n}</td>`).join('')}<td></td></tr></tfoot>`:''}</table>
+  ${d.count?`<p class="ct">${e(d.count)}</p>`:''}<div class="pf">${d.foot.map(f=>`<div>${f.map(ln).join('')}</div>`).join('')}</div>`;
+}
+function setP(id,o){const s=studs.get(id);if(!s)return;const p={...s.p,...o};studs.set(id,{...s,p});put(sp(cid,id),'update',{p})}
+function setBook(id,b,on){const x=books(studs.get(id));on?x.add(b):x.delete(b);setP(id,{bk:BOOKS.map(t=>t[0]).filter(t=>x.has(t)).join(',')})}
+function paperClick(v){
+  const t=v.target.closest('[data-bk]'),h=v.target.closest('[data-all]');
+  if(t){const on=t.getAttribute('aria-pressed')!=='true',b=t.dataset.bk;setBook(t.dataset.s,b,on);t.setAttribute('aria-pressed',on);t.textContent=on?'✓':'';$('paper').querySelector(`[data-tot="${b}"]`).textContent=[...studs.values()].filter(s=>books(s).has(b)).length}
+  if(h){const b=h.dataset.all,k=cid,A=[...studs.values()],old=A.filter(s=>books(s).has(b)).map(s=>s.id),on=old.length<A.length;for(const s of A)if(books(s).has(b)!==on)setBook(s.id,b,on);dsig='';render();
+    toast(`${BOOKS.find(x=>x[0]===b)[1]}៖ ${on?'ធីកសិស្សទាំងអស់':'ដកធីកទាំងអស់'}`,'មិនធ្វើវិញ',()=>{if(cid!==k)return;for(const s of [...studs.values()])if(books(s).has(b)!==old.includes(s.id))setBook(s.id,b,old.includes(s.id));dsig='';render()})}
+}
+const FH=4.4,footH=d=>(d.count?6:0)+Math.max(...d.foot.map(f=>f.length))*FH+3;
+async function docPdf(){
+  const d=doc_(dk),{W,H}=d,M=8,{g,q,T,text,rect,blank,tick,push,done}=await kit(W,H),K=(W-2*M)/d.cols.reduce((a,k)=>a+k.w,0),cw=d.cols.map(k=>k.w*K),cx=cw.reduce((a,w)=>[...a,a.at(-1)+w],[M]);
+  const hh=d.two?11:9,top=12+d.left.length*5.5+d.title.length*6.5+2,fh=footH(d),tot=d.total?6.5:0,bot=H-9;
+  const plan=rh=>{const a=[];let n=d.rows,y=M-2+top+hh;for(;;){const t=Math.min(n,Math.max(0,Math.floor((bot-y)/rh+1e-6)));a.push(t);n-=t;y+=t*rh;if(!n){if(y+tot+fh>bot)a.push(0);return a}y=M+hh}};
+  let rh=d.min;const np=plan(rh).length;while(rh+.05<=(d.max||6.2)&&plan(rh+.05).length===np)rh+=.05;const slots=plan(rh);
+  const head=y=>{for(const h of heads(d)){const x=cx[h.x],w=cx[h.x+h.n]-x,u=hh/(d.two?2:1),b=u*h.rs;rect(x,y+h.r*u,w,b,'#d9edf5');text(h.t,x,y+h.r*u,w,b,{b:true,s:2.8})}return y+hh};
+  const orn=(y)=>{const X=W/2;g.strokeStyle=g.fillStyle='#10222c';g.lineWidth=.3*q;for(const s of[-1,1]){g.beginPath();g.moveTo((X+s*3)*q,y*q);g.lineTo((X+s*15)*q,y*q);g.stroke()}for(const[o,z]of[[0,1.7],[-4.5,.9],[4.5,.9]]){g.beginPath();g.moveTo((X+o)*q,(y-z)*q);g.lineTo((X+o+z)*q,y*q);g.lineTo((X+o)*q,(y+z)*q);g.lineTo((X+o-z)*q,y*q);g.fill()}};
+  let r=0;
+  for(let p=0;p<slots.length;p++){
+    blank();let y=p?M:M-2;
+    if(!p){text('ព្រះរាជាណាចក្រកម្ពុជា',M,y,W-2*M,6,{s:3.9,f:T});text('ជាតិ សាសនា ព្រះមហាក្សត្រ',M,y+6,W-2*M,6,{s:3.7,f:T});orn(y+15);d.left.forEach((t,i)=>text(t,M,y+12+i*5.5,95,5.5,{s:3.3,f:T,al:'left'}));y+=12+d.left.length*5.5;d.title.forEach((t,i)=>text(t,M,y+i*6.5,W-2*M,6.5,{s:i?3.7:4.1,f:T}));y+=d.title.length*6.5+2}
+    if(slots[p]||!p)y=head(y);
+    for(let i=0;i<slots[p];i++,r++,y+=rh)d.cols.forEach((k,j)=>{rect(cx[j],y,cw[j],rh);const v=cellv(d,k,r);k.bk?v&&tick(cx[j],y,cw[j],rh):text(v,cx[j],y,cw[j],rh,{al:k.al||'center',s:Math.min(3.1,rh*.64)})});
+    if(p===slots.length-1){
+      if(tot){rect(cx[0],y,cx[3]-cx[0],tot,'#eef6fa');text(d.total[0],cx[0],y,cx[3]-cx[0],tot,{b:true,s:3});d.total.slice(1).forEach((n,i)=>{rect(cx[3+i],y,cw[3+i],tot,'#eef6fa');text(n,cx[3+i],y,cw[3+i],tot,{b:true,s:3})});rect(cx.at(-2),y,cw.at(-1),tot,'#eef6fa');y+=tot}
+      y+=1.5;if(d.count){text(d.count,M,y,W-2*M,6,{s:3.1,al:'left'});y+=6}
+      const n=d.foot.length,fw=(W-2*M)/n;d.foot.forEach((f,i)=>f.forEach((l,j)=>{const m=typeof l==='object';text(m?l.t:l,M+i*fw,y+j*FH,fw,FH,{s:m?3.3:2.95,f:m?T:undefined})}));
+    }
+    if(slots.length>1)text(`${p+1} / ${slots.length}`,M,H-7,W-2*M,5,{s:2.6,col:'#4b616c'});
+    await push();
+  }
+  return done();
+}
+async function docXlsx(){
+  const X=await excel(),d=doc_(dk),z=new X.Workbook(),n=d.cols.length,land=d.W>d.H;
+  const F=(o={})=>({name:'Khmer OS Battambang',size:10,...o}),MU={name:'Khmer OS Muol Light',size:10},mid={horizontal:'center',vertical:'middle',wrapText:true},ln={style:'thin'},box={top:ln,left:ln,bottom:ln,right:ln};
+  const w=z.addWorksheet(d.name.slice(0,31));w.columns=d.cols.map(k=>({width:Math.max(5,k.w*.56)}));let r=1;
+  const line=(a,b,v,o={})=>{w.mergeCells(r,a,r,b);Object.assign(w.getCell(r,a),{value:v||null,font:o.m?MU:F(o.f),alignment:{horizontal:o.al||'center',vertical:'middle'}})};
+  for(const t of['ព្រះរាជាណាចក្រកម្ពុជា','ជាតិ សាសនា ព្រះមហាក្សត្រ']){line(1,n,t,{m:1});w.getRow(r++).height=21}
+  const half=Math.ceil(n/2)-1;d.left.forEach((t,i)=>{line(1,half,t,{m:1,al:'left'});if(!i)line(half+1,half+2,'── ◆ ──');w.getRow(r++).height=21});
+  for(const t of d.title){line(1,n,t,{m:1});w.getRow(r++).height=21}
+  const h0=r,R=d.two?2:1;for(const h of heads(d)){const a=h0+h.r;if(h.n>1||h.rs>1)w.mergeCells(a,h.x+1,a+h.rs-1,h.x+h.n);w.getCell(a,h.x+1).value=h.t}
+  for(let i=0;i<R;i++){w.getRow(h0+i).height=i||!land?27:36;for(let j=1;j<=n;j++)Object.assign(w.getCell(h0+i,j),{font:F({bold:true}),alignment:mid,border:box,fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FFD9EDF5'}}})}
+  r=h0+R;const r0=r;
+  for(let i=0;i<d.rows;i++,r++){w.getRow(r).height=21;d.cols.forEach((k,j)=>{const v=cellv(d,k,i);Object.assign(w.getCell(r,j+1),{value:v===''?null:v,font:k.bk?{name:'Segoe UI Symbol',size:11}:F(),border:box,alignment:{horizontal:k.al||'center',vertical:'middle',shrinkToFit:true}})})}
+  if(d.total){w.mergeCells(r,1,r,3);w.getCell(r,1).value=d.total[0];for(let j=1;j<=n;j++){const q=w.getCell(r,j);if(d.cols[j-1].bk){const a=w.getColumn(j).letter;q.value={formula:`COUNTIF(${a}${r0}:${a}${r-1},"✓")`,result:d.total[j-3]}}Object.assign(q,{font:F({bold:true}),border:box,alignment:mid})}w.getRow(r++).height=22}
+  if(d.count){line(1,n,d.count,{al:'left'});w.getRow(r++).height=21}
+  const f0=r,m=d.foot.length,len=Math.max(...d.foot.map(f=>f.length)),cut=[0];{const S=d.cols.reduce((a,k)=>a+k.w,0);let a=0,i=1;d.cols.forEach((k,j)=>{a+=k.w;if(i<m&&a>=S*i/m-3){cut.push(j+1);i++}});cut[m]=n}
+  for(let i=0;i<len;i++,r++){w.getRow(r).height=20;d.foot.forEach((f,j)=>{const l=f[i];if(l)line(cut[j]+1,cut[j+1],typeof l==='object'?l.t:l,{m:typeof l==='object'})})}
+  w.pageSetup={paperSize:9,orientation:land?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:land?0:1,horizontalCentered:true,margins:{left:.3,right:.3,top:.35,bottom:.35,header:.15,footer:.15},printTitlesRow:`${h0}:${h0+R-1}`};
+  return new Blob([await z.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 
 /* ---------- ពណ៌ភ្លឺ / ងងឹត ---------- */
@@ -476,7 +594,7 @@ function addMonth(n){
 
 /* ---------- ទិន្នន័យ ---------- */
 function pick(id){
-  icommit();isig=psig='';$('p-find').value='';
+  icommit();isig=psig=dsig='';$('p-find').value='';
   off?.();off=null;cid=id;ls('cid',id);studs=new Map();loadedStuds=!db;per=null;undo=[];sig='';$('find').value='';
   if(!db){studs=mem.get(id)||new Map();mem.set(id,studs)}
   else{
@@ -619,6 +737,13 @@ $('find').oninput=filter;
 $('sort').onchange=()=>{sort=$('sort').value;ls('sort',sort);render()};
 $('per').onchange=()=>{per=$('per').value;out(C())};
 $('add').onclick=()=>addDlg();$('cset').onclick=()=>{menu(false);classDlg(cid)};$('e-new').onclick=()=>classDlg();$('e-demo').onclick=demo;
+$('d-tabs').innerHTML=DOCS.map(d=>`<button data-d="${d[0]}">${d[1]}</button>`).join('');
+$('d-tabs').onclick=v=>{const x=v.target.dataset.d;if(x){document.activeElement.blur?.();dk=x;ls('doc',x);dsig='';render()}};
+$('d-date').onchange=()=>{const c=C(),t=dayText($('d-date').value,c.info.commune),dates={...c.dates};if(t)dates.doc=t;else delete dates.doc;saveC({...c,dates});render()};
+$('d-x').onclick=()=>save('xlsx',docXlsx,$('d-x'),doc_(dk).name);$('d-pdf').onclick=()=>save('pdf',docPdf,$('d-pdf'),doc_(dk).name);
+$('v-docs').querySelector('[data-goinfo]').onclick=()=>open_('info');
+$('paper').onclick=paperClick;$('paper').onchange=v=>{const i=v.target;if(i.dataset.ed)setP(i.dataset.s,{[i.dataset.ed]:i.value.trim()})};
+$('paper').onkeydown=v=>{const i=v.target;if(i.dataset.ed&&(v.key==='Enter'||v.key==='ArrowDown'||v.key==='ArrowUp')){v.preventDefault();const A=[...$('paper').querySelectorAll(`[data-ed="${i.dataset.ed}"]`)];A[A.indexOf(i)+(v.key==='ArrowUp'?-1:1)]?.focus()}};
 $('p-find').oninput=pfind;$('p-in').onclick=()=>$('p-file').click();$('p-file').onchange=()=>{const f=$('p-file').files[0];$('p-file').value='';pickFile(f)};$('p-gs').onclick=gsheet;$('p-x').onclick=()=>save('xlsx',xlsx,$('p-x'));$('p-pdf').onclick=()=>save('pdf',pdf,$('p-pdf'));
 $('p-tab').onclick=v=>{const b=v.target.closest('[data-prof]');if(b)profDlg(b.dataset.prof)};
 $('undo').onclick=()=>{undo.pop()?.();render()};
