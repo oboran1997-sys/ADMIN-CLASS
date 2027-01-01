@@ -140,8 +140,8 @@ function newPassword(user) {
 /* ---------- ប្ដូររវាងឯកសារ និងជួរតារាង ---------- */
 const classRow = (id, { name, subject, year, ...settings }) => ({ id, name, subject: subject || '', year: year || '', settings, updated_at: new Date().toISOString() });
 const classDoc = r => ({ ...r.settings, name: r.name, subject: r.subject, year: r.year });
-const studRow = (id, c, d) => ({ id, class_id: c, ord: d.no || 0, name: d.name, sex: d.sex || '', scores: d.scores || {}, updated_at: new Date().toISOString() });
-const studDoc = r => ({ no: r.ord, name: r.name, sex: r.sex, scores: r.scores });
+const studRow = (id, c, d) => ({ id, class_id: c, ord: d.no || 0, name: d.name, sex: d.sex || '', scores: d.scores || {}, profile: d.p || {}, updated_at: new Date().toISOString() });
+const studDoc = r => ({ no: r.ord, name: r.name, sex: r.sex, scores: r.scores, p: r.profile || {} });
 const fail = (er, status) => {
   console.error('Supabase', status, er);
   const denied = status === 401 || (status === 403 && er.code !== '23503') || er.code === '42501';
@@ -160,7 +160,7 @@ function doc(path) {
   return {
     set: d => write(async () => { await making.get(c)?.catch(() => {}); await run(sb.from('students').upsert(studRow(s, c, d))); }),
     update: d => write(async () => {
-      const { scores, ...rest } = d; let ok = true;
+      const { scores, p, ...rest } = d; if (p) rest.profile = p; let ok = true;
       if (scores) ok = await run(sb.rpc('set_scores', { p_id: s, p_scores: scores }));
       if (ok && Object.keys(rest).length) ok = (await run(sb.from('students').update(rest).eq('id', s).select('id'))).length > 0;
       if (!ok) throw { code: 'invalid_argument' };
@@ -170,7 +170,7 @@ function doc(path) {
 }
 const fetchAll = async path => {
   const c = path.split('/')[1];
-  const rows = c ? await run(sb.from('students').select('id,ord,name,sex,scores').eq('class_id', c).order('ord'))
+  const rows = c ? await run(sb.from('students').select('id,ord,name,sex,scores,profile').eq('class_id', c).order('ord'))
                  : await run(sb.from('classes').select('id,name,subject,year,settings'));
   const docs = rows.map(r => { const d = c ? studDoc(r) : classDoc(r); return { id: r.id, exists: true, data: () => d }; });
   return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } };

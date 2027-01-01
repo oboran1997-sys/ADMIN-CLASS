@@ -21,6 +21,9 @@ create table if not exists public.students (
   updated_at timestamptz not null default now()
 );
 
+-- ប្រវត្តិរូបសិស្ស
+alter table public.students add column if not exists profile jsonb not null default '{}';
+
 create index if not exists classes_owner_idx  on public.classes(owner);
 create index if not exists students_class_idx on public.students(class_id);
 create index if not exists students_owner_idx on public.students(owner);

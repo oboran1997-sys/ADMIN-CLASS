@@ -167,6 +167,23 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 .sign{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;text-align:center;margin-top:18px}.sign>div{flex:1 1 280px}.sign p{margin:0;min-height:1.65em}.sign b{display:block;margin-top:44px}
 @media(max-width:520px){.mo{grid-template-columns:minmax(0,1fr)}.mo .d label{grid-template-columns:minmax(0,1fr);gap:0}.mo .d input{font-size:14px;padding-inline:8px}.term{grid-template-columns:38px minmax(0,1fr)}.term>b{padding:6px}}
 
+/* បញ្ជីប្រវត្តិរូបសិស្ស */
+#v-prof{--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt);padding:4px 6px 12px}
+#v-prof>h3{margin:0 0 2px;font:400 clamp(18px,2.4vw,24px)/1.8 Moul,"Khmer OS Muol Light",serif}
+#v-prof .note{color:var(--nm)}#p-sum{margin:0 0 16px}
+.acts{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:22px}
+.acts input[type=search]{flex:1 1 200px;border:0;border-radius:16px;min-height:52px;background:var(--nb);color:var(--nt);box-shadow:var(--in)}
+.acts button{min-height:52px;border:0;border-radius:16px;background:var(--nb);color:var(--na);font-weight:600;box-shadow:6px 6px 13px var(--nd),-6px -6px 13px var(--nl)}
+.acts button:active{box-shadow:var(--in)}
+@media(hover:hover){.acts button:enabled:hover{background:#c9a84c;color:#06222f}}
+.card3{border-radius:24px;box-shadow:9px 9px 22px var(--nd),-9px -9px 22px var(--nl);overflow:hidden}
+.card3 .scroll{max-height:72vh;overflow:auto}
+#p-tab th{background:var(--side);color:var(--st);vertical-align:middle;border-right:1px solid var(--sl);border-bottom-color:var(--sl);position:sticky;top:0;z-index:2;height:42px}
+#p-tab tr+tr th{top:42px}#p-tab td{font-size:15px;height:46px;border-color:color-mix(in srgb,var(--nm) 28%,transparent)}
+#p-tab .name{background:var(--nb);border-right:3px solid var(--gl)}#p-tab th.name{background:var(--side);z-index:3}#p-tab tbody tr:hover td{background:color-mix(in srgb,#c9a84c 22%,var(--nb))}
+#p-tab .name button{font-weight:600;color:var(--nt)}
+@media(max-width:600px){.acts button{flex:1 1 40%;padding-inline:8px}}
+
 .sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);padding-block:10px 26px}
 .big{font-size:clamp(44px,7vw,76px);font-weight:700;line-height:1.1;color:var(--blue)}
 .sum dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0;border-top:1px solid var(--rule);padding-top:12px}
