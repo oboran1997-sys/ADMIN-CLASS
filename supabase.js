@@ -9,32 +9,76 @@ let sb, me, gen = 0, flying = 0;
 
 /* ---------- ផ្ទាំងចូលគណនី ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
-#gate{position:fixed;inset:0;z-index:20;overflow-y:auto;background:var(--side);color:#fff;display:flex;flex-direction:column}
-#gate .box{width:min(420px,calc(100vw - 32px));margin:auto;padding:20px 0}
-#gate .brand{padding-top:0}#gate h1{font-size:22px}
-#gate form,#gate .card{background:var(--panel);color:var(--ink);border:2px solid var(--gold);border-radius:6px 26px 6px 26px;padding:22px;margin-top:14px}
-#gate label{margin-bottom:12px}#gate button{width:100%;margin-top:6px}#gate p{margin:0 0 10px}
-#gate .angkor{width:min(420px,100vw);margin:0 auto}
+/* ផ្ទាំងចូលគណនី៖ ផ្ទៃប៉ោងទន់ (neumorphism) */
+#gate{--b:#e6e9f0;--dk:#bcc4d4;--lt:#fff;--tx:#1b2236;--mu:#5b6478;--ac:#0b5cc4;color-scheme:light;position:fixed;inset:0;z-index:20;overflow:hidden auto;display:grid;place-items:center;padding:24px 16px;background:var(--b);color:var(--tx)}
+#gate .orb{position:absolute;border-radius:50%;background:var(--b);box-shadow:14px 14px 30px var(--dk),-14px -14px 30px var(--lt)}
+#gate .orb:nth-of-type(1){width:230px;height:230px;left:max(-70px,calc(50% - 510px));top:8%}
+#gate .orb:nth-of-type(2){width:72px;height:72px;left:min(calc(100% - 62px),calc(50% + 290px));top:20%}
+#gate .orb:nth-of-type(3){width:160px;height:160px;left:min(calc(100% - 90px),calc(50% + 320px));bottom:7%}
+#gate .box{position:relative;width:min(440px,100%);padding:42px clamp(20px,6vw,46px) 30px;border-radius:34px;background:var(--b);box-shadow:18px 18px 40px var(--dk),-18px -18px 40px var(--lt);text-align:center}
+#gate .lock{width:104px;height:104px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;box-shadow:9px 9px 20px var(--dk),-9px -9px 20px var(--lt)}
+#gate .lock svg{width:44px;height:44px}
+#gate h1{font-size:clamp(20px,5.6vw,25px);color:var(--tx);line-height:1.8}
+#gate .sub{margin:2px 0 24px;color:var(--mu);font-size:15px}
+#gate .fld{position:relative;display:block;margin:0 0 24px;text-align:start}
+#gate .fld input{height:60px;padding:8px 18px;border:0;border-radius:16px;background:var(--b);color:var(--tx);font-size:16px;box-shadow:inset 6px 6px 12px var(--dk),inset -6px -6px 12px var(--lt)}
+#gate .fld input:-webkit-autofill{-webkit-text-fill-color:var(--tx);box-shadow:inset 0 0 0 60px var(--b),inset 6px 6px 12px var(--dk)}
+#gate #g-pass{padding-inline-end:58px}
+#gate .fld span{position:absolute;left:18px;top:16px;color:var(--mu);font-size:16px;line-height:28px;pointer-events:none;transition:.15s}
+#gate .fld input:focus~span,#gate .fld input:not(:placeholder-shown)~span,#gate .fld input:-webkit-autofill~span{top:-23px;left:8px;font-size:13px;line-height:20px;color:var(--ac)}
+#gate .fld input:focus{outline:0}
+#gate .fld::after{content:"";position:absolute;left:50%;bottom:-3px;width:0;height:3px;border-radius:3px;background:var(--ac);transition:.2s}
+#gate .fld:focus-within::after{width:60%;left:20%}
+#gate button{width:100%;min-height:58px;margin-top:8px;border:0;border-radius:16px;background:var(--b);color:var(--ac);font-weight:700;box-shadow:7px 7px 16px var(--dk),-7px -7px 16px var(--lt)}
+#gate button:hover{box-shadow:4px 4px 10px var(--dk),-4px -4px 10px var(--lt)}
+#gate button:active{box-shadow:inset 5px 5px 10px var(--dk),inset -5px -5px 10px var(--lt)}
+#gate :focus-visible:not(.fld input){outline:3px solid var(--ac);outline-offset:3px}
+#gate .fld button{position:absolute;right:8px;top:8px;width:44px;min-height:44px;height:44px;margin:0;padding:0;box-shadow:none;background:none;color:var(--mu)}
+#gate .fld button svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#gate .fld button[aria-pressed=true]{color:var(--ac)}
+#gate .keep{display:flex;gap:10px;align-items:center;min-height:44px;margin:-8px 0 4px;font-size:15px;color:var(--mu);cursor:pointer}
+#gate .keep input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--ac)}
+#gate .err{color:#b3142a;margin:4px 0 0;font-size:15px}#gate .err:empty{display:none}
+#gate .no{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:24px;font-size:15px;color:var(--mu)}
+#gate .no button{width:52px;min-height:52px;height:52px;flex:none;margin:0;padding:0;border-radius:50%;font-size:28px;line-height:1;font-weight:400}
+#gate .hint{margin:14px 0 0;font-size:15px;color:var(--tx)}
+#gate .card p{margin:0 0 12px}
+@media(max-width:480px){#gate .box{padding-top:30px;box-shadow:10px 10px 24px var(--dk),-10px -10px 24px var(--lt)}#gate .orb:nth-of-type(1){width:150px;height:150px;top:-30px}}
 #me{padding:10px 12px 0;font-size:14px;color:#c9d2ff;overflow-wrap:anywhere}#me span{display:block;margin:0 8px 4px}
 </style>`);
 const gate = document.createElement('div'); gate.id = 'gate';
-gate.innerHTML = '<div class="box"><div id="g-in"></div></div>';
-gate.firstChild.prepend(document.querySelector('#side .brand').cloneNode(true));
-gate.append(document.querySelector('#side .angkor').cloneNode(true));
+gate.innerHTML = `<div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="box">
+  <div class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V7.500a4.500 4.500 0 0 1 9 0V11" fill="none" stroke="#0b6bea" stroke-width="2.600"/><rect x="4.500" y="10" width="15" height="12" rx="2.400" fill="#0b6bea"/></svg></div>
+  <h1>សូមគោរពស្វាគមន៍</h1><p class="sub">ចូលគណនីដើម្បីបើកប្រព័ន្ធគ្រប់គ្រងពិន្ទុ</p><div id="g-in"></div></div>`;
 document.body.append(gate);
 const inn = gate.querySelector('#g-in');
 const say = (t, retry) => { inn.innerHTML = '<div class="card"><p role="alert"></p></div>'; inn.querySelector('p').textContent = t;
   if (retry) { const b = document.createElement('button'); b.className = 'main'; b.textContent = 'ព្យាយាមម្ដងទៀត'; b.onclick = () => location.reload(); inn.firstChild.append(b); } };
 say('កំពុងភ្ជាប់…');
 
+/* «ចងចាំខ្ញុំ»៖ បើមិនធីក ការចូលគណនីផុតពេលបិទផ្ទាំង */
+let keep = true;
+const safe = fn => { try { return fn(); } catch { return null; } };
+const session = {
+  getItem: k => { const t = safe(() => sessionStorage.getItem(k)); if (t !== null) { keep = false; return t; } return safe(() => localStorage.getItem(k)); },
+  setItem: (k, v) => { safe(() => (keep ? localStorage : sessionStorage).setItem(k, v)); safe(() => (keep ? sessionStorage : localStorage).removeItem(k)); },
+  removeItem: k => { safe(() => localStorage.removeItem(k)); safe(() => sessionStorage.removeItem(k)); }
+};
+
 function login() {
   return new Promise(done => {
-    inn.innerHTML = `<form><label>អ៊ីមែល<input id="g-mail" type="email" autocomplete="username" required></label>
-      <label>ពាក្យសម្ងាត់<input id="g-pass" type="password" autocomplete="current-password" required></label>
-      <p class="err" role="alert"></p><button class="main">ចូលគណនី</button></form>`;
-    const f = inn.firstChild, b = f.querySelector('button'), er = f.querySelector('.err');
+    inn.innerHTML = `<form><label class="fld"><input id="g-mail" type="email" autocomplete="username" placeholder=" " required><span>អ៊ីមែល</span></label>
+      <div class="fld"><input id="g-pass" type="password" autocomplete="current-password" placeholder=" " aria-label="ពាក្យសម្ងាត់" required><span aria-hidden="true">ពាក្យសម្ងាត់</span>
+        <button type="button" id="g-eye" aria-label="បង្ហាញពាក្យសម្ងាត់" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <label class="keep"><input id="g-keep" type="checkbox" checked>ចងចាំខ្ញុំលើឧបករណ៍នេះ</label>
+      <p class="err" role="alert"></p><button class="main">ចូលគណនី</button>
+      <div class="no">មិនទាន់មានគណនី?<button type="button" id="g-no" aria-label="របៀបទទួលបានគណនី" aria-expanded="false">+</button></div>
+      <p class="hint" id="g-hint" hidden>សូមទាក់ទងអ្នកគ្រប់គ្រងប្រព័ន្ធ ដើម្បីបង្កើតគណនីឲ្យលោកគ្រូ អ្នកគ្រូ។</p></form>`;
+    const f = inn.firstChild, b = f.querySelector('.main'), er = f.querySelector('.err'), pass = f.querySelector('#g-pass');
+    f.querySelector('#g-eye').onclick = v => { const on = pass.type === 'password'; pass.type = on ? 'text' : 'password'; v.currentTarget.setAttribute('aria-pressed', on); };
+    f.querySelector('#g-no').onclick = v => { const t = f.querySelector('#g-hint'); t.hidden = !t.hidden; v.currentTarget.setAttribute('aria-expanded', !t.hidden); };
     f.onsubmit = async v => {
-      v.preventDefault(); b.disabled = true; er.textContent = '';
+      v.preventDefault(); b.disabled = true; er.textContent = ''; keep = f.querySelector('#g-keep').checked;
       const { data, error } = await sb.auth.signInWithPassword({ email: f.querySelector('#g-mail').value.trim(), password: f.querySelector('#g-pass').value });
       b.disabled = false;
       if (!error) return done(data.session);
@@ -143,7 +187,7 @@ async function start() {
   try {
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = LIB; s.integrity = SRI; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.append(s); });
   } catch { say('ទាញយកកម្មវិធី Supabase មិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត។', true); return never; }
-  sb = window.supabase.createClient(origin, key);
+  sb = window.supabase.createClient(origin, key, { auth: { storage: session } });
   const { data } = await sb.auth.getSession();
   me = (data.session || await login()).user;
   say('កំពុងបើកបញ្ជីពិន្ទុ…');
