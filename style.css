@@ -20,7 +20,7 @@ input,select,textarea{min-height:44px;padding:6px 12px;border:1.5px solid var(--
 /* ផ្ទាំងមុខងារ៖ ពណ៌មេឃ ឆ្លាស់គ្នាជាមួយផ្ទៃទំព័រ (ទំព័រភ្លឺ ផ្ទាំងងងឹត) គែមមាស ក្បាច់ត្របកឈូក និងប្រាសាទ */
 #app{display:flex;align-items:stretch;min-height:100vh}
 #app>main{flex:1;max-width:1240px;margin-inline:auto}
-aside{flex:none;width:262px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;background:var(--side);color:var(--st);border-right:4px solid var(--gl);z-index:5;scrollbar-width:thin;scrollbar-color:var(--gl) transparent}
+aside{flex:none;width:262px;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;background:var(--side);color:var(--st);border-right:4px solid var(--gl);z-index:5;scrollbar-width:thin;scrollbar-color:var(--sl) transparent}
 .brand{text-align:center;padding:18px 14px 8px}
 .brand svg{width:84px;height:auto;display:block;margin:0 auto 4px}
 h1{font-size:20px;line-height:1.9;color:var(--st)}
@@ -181,7 +181,7 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 .orn{width:130px;height:12px;margin:5px auto -17px;background:linear-gradient(#10222c,#10222c) center/100% 1px no-repeat;position:relative}.orn::after{content:"";position:absolute;left:59px;top:0;width:10px;height:10px;transform:rotate(45deg);background:#10222c;box-shadow:0 0 0 3px #fff}
 #paper table{table-layout:fixed;border-collapse:collapse;margin-top:8px;font-size:13px}
 #paper th,#paper td{border:1px solid #5d7480;padding:3px 4px;white-space:normal;line-height:1.45;background:none;position:static}#paper th{background:#d9edf5;color:#10222c;vertical-align:middle;font-size:13px}
-#paper td.l{text-align:left}#paper td.ed,#paper td.bk{padding:0}
+#paper td.l{text-align:left}#paper td.pj{border-right-color:transparent;border-right-style:hidden}#paper td.j{border-left-style:hidden}#paper td.ed,#paper td.bk{padding:0}
 #paper td input{width:100%;min-height:32px;border:0;border-radius:0;background:#fffbe9;color:#10222c;font-size:14px;font-weight:400;text-align:left;padding:2px 6px}
 #paper td.bk button{display:block;width:100%;min-height:32px;border:0;border-radius:0;background:none;color:#0b6b2e;font-size:19px;font-weight:700;padding:0;line-height:1}
 #paper td.bk button:hover{background:#fbf1d3}#paper th button{border:0;background:none;color:inherit;font-weight:600;font-size:12px;padding:2px 0;width:100%;min-height:44px;white-space:normal;line-height:1.4}#paper th button:hover{background:#f2dfa6}
@@ -189,7 +189,7 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 #paper .ct{margin-top:8px;white-space:pre-wrap}.pf{display:flex;gap:16px;margin-top:6px}.pf>div{flex:1;text-align:center}
 
 /* បញ្ជីប្រវត្តិរូបសិស្ស */
-#v-prof{--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt);padding:4px 6px 12px}
+#v-prof{--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt)}
 #v-prof>h3{margin:0 0 2px;font:400 clamp(18px,2.4vw,24px)/1.8 Moul,"Khmer OS Muol Light",serif}
 #v-prof .note{color:var(--nm)}#p-sum{margin:0 0 16px}
 .acts{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:22px}

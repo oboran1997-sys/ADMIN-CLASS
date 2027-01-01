@@ -51,7 +51,7 @@ const blank=()=>({name:'',subject:'គណិតវិទ្យា',year:'២០�
 let db=null,classes=new Map(),studs=new Map(),cid=null,view='in',sem=1,per=null,sort='no',off=null,ready=false,loadedStuds=false,undo=[],sig='',failed=false,dl=null,form=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('gb-'+k);localStorage.setItem('gb-'+k,v)}catch{return null}};
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem('gb-'+k);sessionStorage.setItem('gb-'+k,v)}catch{return null}}; // បើកថ្មី ចាប់ពីទំព័រដើម
-cid=ls('cid');view=ss('view');view=['info','prof','docs','in','out'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
+cid=ls('cid');view=ss('view');view=view==='prof'?'docs':['info','docs','in','out'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
 const C=()=>classes.get(cid);
 
 /* ---------- រក្សាទុក៖ មួយឯកសារ មួយការសរសេរម្ដង ---------- */
@@ -118,8 +118,8 @@ function render(){
   $('demo').hidden=!c.sample;
   for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   for(const b of $('sems').children)b.setAttribute('aria-pressed',+b.dataset.s===sem);
-  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-prof').hidden=view!=='prof';$('v-docs').hidden=view!=='docs';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='prof'||view==='docs');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
-  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='prof'?prof(c):view==='docs'?docs(c):out(c);
+  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-docs').hidden=view!=='docs';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='docs');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
+  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='docs'?docs(c):out(c);
 }
 const order=()=>[...classes.values()].sort((a,b)=>(a.t||0)-(b.t||0));
 const cols=c=>[...c['s'+sem].map(m=>[m.id,'ខែ'+m.n]),['x'+sem,'ប្រឡងឆមាស']];
@@ -196,6 +196,7 @@ const PC=[['sid','អត្តលេខ','',11],['ln','គោត្តនាម 
 ['av','ទីលំនៅបច្ចុប្បន្ន','ភូមិ',17],['ac','ទីលំនៅបច្ចុប្បន្ន','ឃុំ',19],['ad','ទីលំនៅបច្ចុប្បន្ន','ស្រុក',17],['ap','ទីលំនៅបច្ចុប្បន្ន','ខេត្ត',15],['pf','លេខទូរស័ព្ទ','ឪពុក',18],['pm','លេខទូរស័ព្ទ','ម្ដាយ',18],
 ['ed','ប្រឡងសញ្ញាបត្រធម្យមសិក្សាបឋមភូមិ','សម័យប្រឡង',17],['ec','ប្រឡងសញ្ញាបត្រធម្យមសិក្សាបឋមភូមិ','មណ្ឌល',20],['er','ប្រឡងសញ្ញាបត្រធម្យមសិក្សាបឋមភូមិ','បន្ទប់',9],['es','ប្រឡងសញ្ញាបត្រធម្យមសិក្សាបឋមភូមិ','លេខតុ',9],['ex','អតីតសិស្ស','',11]];
 const DAY=new Set(['dob','ed']);
+const joined=i=>i>0&&!!PC[i]&&!PC[i][2]&&PC[i][1]===PC[i-1][1]; // ជួរឈរ «នាម» ដែលភ្ជាប់នឹងគោត្តនាម គ្មានបន្ទាត់កណ្ដាល
 const LONG={ln:'គោត្តនាម',fn:'នាម',lln:'គោត្តនាម (ឡាតាំង)',lfn:'នាម (ឡាតាំង)',fl:'គោត្តនាម',ff:'នាម',ml:'គោត្តនាម',mf:'នាម'};
 const pval=(s,k)=>{const p=s.p||{};if(k==='sex')return s.sex;if((k==='ln'||k==='fn')&&!p.ln&&!p.fn){const i=s.name.indexOf(' ');return i<0?(k==='ln'?s.name:''):k==='ln'?s.name.slice(0,i):s.name.slice(i+1).trim()}return p[k]||''};
 const dmy=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);return m?`${m[3]}-${m[2]}-${m[1]}`:v};
@@ -363,7 +364,7 @@ async function xlsx(){
   for(const g of groups()){const s=g.c.length;if(s===1){w.mergeCells(4,k,5,k);H(4,k,g.n)}else{w.mergeCells(4,k,4,k+s-1);H(4,k,g.n);g.c.forEach((p,i)=>{if(p[2]){if(g.c[i+1]&&!g.c[i+1][2])w.mergeCells(5,k+i,5,k+i+1);H(5,k+i,p[2])}})}k+=s}
   for(const r of[4,5]){w.getRow(r).height=26;for(let i=1;i<=n;i++)Object.assign(w.getCell(r,i),{font:F({bold:true,color:{argb:'FFFFFFFF'}}),alignment:mid,border:box,fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FF0078A4'}}})}
   L.forEach((s,i)=>{const r=6+i;w.getRow(r).height=27;w.getCell(r,1).value=i+1;PC.forEach(([q],j)=>{const v=pval(s,q),d=w.getCell(r,j+2);if(DAY.has(q)&&/^\d{4}-\d\d-\d\d$/.test(v)){d.value=new Date(v+'T00:00:00Z');d.numFmt='dd\\-mm\\-yyyy'}else if(/^(sid|er|es)$/.test(q)&&/^[1-9]\d{0,8}$/.test(v))d.value=+v;else{d.value=v||null;d.numFmt='@'}});
-    for(let j=1;j<=n;j++){const left=[3,4,5,6].includes(j);Object.assign(w.getCell(r,j),{font:F(),border:box,alignment:{horizontal:left?'left':'center',vertical:'middle',wrapText:true}});if(i%2)w.getCell(r,j).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEAF5FA'}}}});
+    for(let j=1;j<=n;j++){const left=[3,4,5,6].includes(j);Object.assign(w.getCell(r,j),{font:F(),border:{top:ln,bottom:ln,...(joined(j-2)?{}:{left:ln}),...(joined(j-1)?{}:{right:ln})},alignment:{horizontal:left?'left':'center',vertical:'middle',wrapText:true}});if(i%2)w.getCell(r,j).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEAF5FA'}}}});
   let r=7+L.length;const S=(row,a,b,v,o)=>{w.mergeCells(row,a,row,b);Object.assign(w.getCell(row,a),{value:v||null,font:F({size:11,...o}),alignment:{horizontal:'center',vertical:'middle'}});w.getRow(row).height=22};
   S(r,20,n,today.l);S(r+1,20,n,today.s);S(r+2,2,10,c.info.ptitle||'នាយកសាលា',{bold:true});S(r+2,20,n,'គ្រូបន្ទុកថ្នាក់',{bold:true});S(r+6,2,10,c.info.principal,{bold:true});S(r+6,20,n,c.info.teacher,{bold:true});
   return new Blob([await z.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
@@ -406,7 +407,7 @@ async function pdf(){
   for(const t of slots){
     blank();let y=M;
     if(!pg){text('បញ្ជីប្រវត្តិរូបសិស្ស',M,y,W-2*M,14,{s:6.4,f:T,col:'#005a7d'});text([c.info.school,...line].filter(Boolean).join('      '),M,y+15,W-2*M,8,{s:3.8,b:true});y+=27}
-    if(t||!pg){y=head(y);for(let r=0;r<t;r++,i++,y+=rh){const s=L[i];[i+1,...PC.map(p=>pshow(s,p[0]))].forEach((v,j)=>{rect(cx[j],y,cw[j],rh,i%2?'#eaf5fa':'#fff');text(v,cx[j],y,cw[j],rh,{al:j>1&&j<6?'left':'center'})})}}
+    if(t||!pg){y=head(y);for(let r=0;r<t;r++,i++,y+=rh){const s=L[i];[i+1,...PC.map(p=>pshow(s,p[0]))].forEach((v,j)=>{if(!joined(j-1))rect(cx[j],y,cw[j]+(joined(j)?cw[j+1]:0),rh,i%2?'#eaf5fa':'#fff');text(v,cx[j],y,cw[j],rh,{al:j>1&&j<6?'left':'center'})})}}
     pg++;
     if(pg===slots.length){y+=4;const R=W-M-130,l=M+10;text(today.l,R,y,130,6,{s:3.5});text(today.s,R,y+6,130,6,{s:3.5});text(c.info.ptitle||'នាយកសាលា',l,y+12,110,7,{s:3.8,b:true});text('គ្រូបន្ទុកថ្នាក់',R,y+12,130,7,{s:3.8,b:true});text(c.info.principal,l,y+31,110,7,{s:3.8,b:true});text(c.info.teacher,R,y+31,130,7,{s:3.8,b:true})}
     text(`${pg} / ${slots.length}`,M,H-7,W-2*M,5,{s:2.8,col:'#4b616c'});
@@ -417,8 +418,8 @@ async function pdf(){
 
 /* ---------- បញ្ជី និងឯកសារ៖ បញ្ជីឈ្មោះ អាណាព្យាបាល ខ្ចីសៀវភៅ ---------- */
 const BOOKS=[['kh','ខ្មែរ'],['Ma','គណិតមូលដ្ឋាន'],['Sa','គណិតខ្ពស់'],['Ph','រូប'],['Ch','គីមី'],['Bi','ជីវ'],['Ea','ផែនដី'],['Mo','សីលធម៌'],['Ge','ភូមិ'],['Hi','ប្រវត្តិ'],['En','អង់គ្លេស'],['Ec','សេដ្ឋកិច្ច'],['Fr','បារាំង'],['Ict','បច្ចេកវិទ្យា']];
-const DOCS=[['list','បញ្ជីឈ្មោះសិស្ស'],['two','បញ្ជីឈ្មោះ ២ ជួរ'],['par','បញ្ជីអាណាព្យាបាល'],['book','បញ្ជីខ្ចីសៀវភៅ']];
-let dk=DOCS.some(d=>d[0]===ls('doc'))?ls('doc'):'list',dsig='';
+const DOCS=[['prof','បញ្ជីប្រវត្តិរូបសិស្ស'],['two','បញ្ជីរាយនាមសិស្ស (៧-៩)'],['list','បញ្ជីរាយនាមសិស្ស (១០-១២)'],['par','បញ្ជីរាយនាមអាណាព្យាបាល'],['book','បញ្ជីខ្ចីសៀវភៅ']];
+let dk=DOCS.some(d=>d[0]===ls('doc'))?ls('doc'):'prof',dsig='';
 const books=s=>new Set((s.p?.bk||'').split(',').filter(Boolean));
 const ymd=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
 function docDate(c){const a=c.dates.doc;return a?.l||a?.s?a:dayText(ymd(new Date()),c.info.commune)}
@@ -433,12 +434,12 @@ function doc_(k){
   const count=`បញ្ឈប់បញ្ជីត្រឹមលេខរៀងទី ${kh(N)}        សិស្សសរុបមាន ${kh(N)} នាក់   ស្រី ${kh(F)} នាក់`;
   const base={c,L,rows:N,at:(o,r)=>r,left:[city,school],min:3.85,W:210,H:297};
   const cls=c.name,yr=c.year;
-  if(k==='list')return{...base,name:'បញ្ជីឈ្មោះសិស្ស',title:[`បញ្ជីរាយនាមសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ${yr}`],two:1,count,
+  if(k==='list')return{...base,name:'បញ្ជីរាយនាមសិស្ស ១០-១២',title:[`បញ្ជីរាយនាមសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ${yr}`],two:1,count,
     cols:[no(),...nm('គោត្តនាម-នាម',0,15,23),sx(),{h:'ថ្ងៃខែឆ្នាំកំណើត',w:26,v:s=>lng(pval(s,'dob'))},...[['ed','សម័យប្រឡង',25],['ec','មណ្ឌល',32],['er','បន្ទប់',13],['es','លេខតុ',13]].map(([f,t,w])=>({h:'ប្រឡងសញ្ញាបត្រមធ្យមសិក្សាបឋមភូមិ',sub:t,w,v:s=>f==='ed'?ds(pval(s,f)):pval(s,f)})),{h:'ផ្សេងៗ',w:23,ed:'nt',v:s=>s.p?.nt||''}],
     foot:[seen('ប្រធានមន្ទីរ',I.province),['','បានឃើញ និងឯកភាព',T('នាយក'),'','','',I.principal||''],teach]};
   if(k==='two'){const h=Math.ceil(N/2),side=o=>[no(o),...nm('គោត្តនាម និង នាម',o,14,19),sx(o),{h:'ថ្ងៃខែឆ្នាំកំណើត',w:23,o,v:s=>sl(pval(s,'dob'))},{h:'អតីតសិស្ស',w:13,o,v:s=>pval(s,'ex')},{h:'ផ្សេងៗ',w:12,o,v:()=>''}];
-    return{...base,name:'បញ្ជីឈ្មោះសិស្ស ២ជួរ',rows:h,at:(o,r)=>o&&r+h<N?r+h:o?-1:r,max:6.6,title:[`បញ្ជីរាយនាមសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ៖ ${yr}`],cols:[...side(0),...side(1)],foot:[[...seen('នាយកវិទ្យាល័យ',I.commune),'','','',I.principal||''],teach]}}
-  if(k==='par')return{...base,name:'បញ្ជីអាណាព្យាបាលសិស្ស',title:[`បញ្ជីរាយនាមអាណាព្យាបាលសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ${yr}`],two:1,count,
+    return{...base,name:'បញ្ជីរាយនាមសិស្ស ៧-៩',rows:h,at:(o,r)=>o&&r+h<N?r+h:o?-1:r,max:6.6,title:[`បញ្ជីរាយនាមសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ៖ ${yr}`],cols:[...side(0),...side(1)],foot:[[...seen('នាយកវិទ្យាល័យ',I.commune),'','','',I.principal||''],teach]}}
+  if(k==='par')return{...base,name:'បញ្ជីរាយនាមអាណាព្យាបាល',title:[`បញ្ជីរាយនាមអាណាព្យាបាលសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ${yr}`],two:1,count,
     cols:[no(),...nm('គោត្តនាម-នាម',0,15,23),sx(),{h:'ឈ្មោះអាណាព្យាបាលសិស្ស (Telegram)',w:46,ed:'tn',v:s=>s.p?.tn||''},{h:'លេខទូរសព្ទ',sub:'Telegram',w:25,ed:'tp',v:s=>s.p?.tp||''},{h:'លេខទូរសព្ទ',sub:'ឪពុក',w:25,v:s=>pval(s,'pf')},{h:'លេខទូរសព្ទ',sub:'ម្ដាយ',w:25,v:s=>pval(s,'pm')},{h:'ផ្សេងៗ',w:20,ed:'pn',v:s=>s.p?.pn||''}],
     foot:[[...seen('នាយកវិទ្យាល័យ',I.province),'','','',I.principal||''],teach]};
   return{...base,name:'បញ្ជីខ្ចីសៀវភៅ',W:297,H:210,min:5,max:6.6,left:[city,'ការិយាល័យអប់រំ យុវជន និងកីឡា',school,`ថ្នាក់ទី ${cls}`],title:['តារាងសិស្សខ្ចីសៀវភៅ',`ឆ្នាំសិក្សា ៖ ${yr}`],two:1,
@@ -455,6 +456,7 @@ function heads(d){ // ក្រឡាចំណងជើង៖ {x, n ជួរឈ
 const cellv=(d,k,r)=>{const i=d.at(k.o||0,r),s=d.L[i];return s?k.v(s,i):''};
 function docs(c){
   for(const b of $('d-tabs').children)b.setAttribute('aria-pressed',b.dataset.d===dk);
+  $('v-prof').hidden=dk!=='prof';$('d-doc').hidden=dk==='prof';if(dk==='prof')return prof(c);
   const s=JSON.stringify([cid,dk,loadedStuds,c.name,c.year,c.info,c.dates.doc,[...studs.values()].map(x=>[x.id,x.no,x.name,x.sex,x.p])]);
   $('d-x').disabled=$('d-pdf').disabled=!studs.size;if($('d-date')!==document.activeElement)$('d-date').value=c.dates.doc?.d||ymd(new Date());
   if(s===dsig||(dsig&&$('paper').contains(document.activeElement)&&document.activeElement.matches('input')))return;dsig=s;
@@ -466,8 +468,8 @@ function docs(c){
   const ln=l=>typeof l==='object'?`<p class="mu">${e(l.t)}</p>`:`<p>${e(l)}</p>`;
   $('paper').className=d.W>d.H?'wide':'';
   $('paper').innerHTML=`<div class="ph"><p class="mu">ព្រះរាជាណាចក្រកម្ពុជា</p><p class="mu">ជាតិ សាសនា ព្រះមហាក្សត្រ</p><div class="orn"></div><div class="lf">${d.left.map(x=>`<p class="mu">${e(x)}</p>`).join('')}</div>${d.title.map(x=>`<p class="mu tt">${e(x)}</p>`).join('')}</div>
-  <table><colgroup>${d.cols.map(k=>`<col style="width:${k.w/sum*100}%">`).join('')}</colgroup><thead><tr>${th(0)}</tr>${d.two?`<tr>${th(1)}</tr>`:''}</thead><tbody>${Array.from({length:d.rows},(_,r)=>`<tr>${d.cols.map(k=>{const s=d.L[d.at(k.o||0,r)],v=cellv(d,k,r);
-    return k.bk?`<td class="bk"><button data-bk="${k.bk}" data-s="${e(s.id)}" aria-pressed="${!!v}" aria-label="${e(s.name+' '+k.h)}">${v}</button></td>`:k.ed?`<td class="ed"><input data-ed="${k.ed}" data-s="${e(s.id)}" value="${e(v)}" maxlength="80" aria-label="${e(s.name+' '+(k.sub||k.h))}"></td>`:`<td${k.al?' class="l"':''}>${e(v)}</td>`}).join('')}</tr>`).join('')}</tbody>${d.total?`<tfoot><tr><td colspan="3">${d.total[0]}</td>${d.total.slice(1).map((n,i)=>`<td data-tot="${BOOKS[i][0]}">${n}</td>`).join('')}<td></td></tr></tfoot>`:''}</table>
+  <table><colgroup>${d.cols.map(k=>`<col style="width:${k.w/sum*100}%">`).join('')}</colgroup><thead><tr>${th(0)}</tr>${d.two?`<tr>${th(1)}</tr>`:''}</thead><tbody>${Array.from({length:d.rows},(_,r)=>`<tr>${d.cols.map((k,j)=>{const s=d.L[d.at(k.o||0,r)],v=cellv(d,k,r);
+    return k.bk?`<td class="bk"><button data-bk="${k.bk}" data-s="${e(s.id)}" aria-pressed="${!!v}" aria-label="${e(s.name+' '+k.h)}">${v}</button></td>`:k.ed?`<td class="ed"><input data-ed="${k.ed}" data-s="${e(s.id)}" value="${e(v)}" maxlength="80" aria-label="${e(s.name+' '+(k.sub||k.h))}"></td>`:`<td class="${k.al?'l':''}${k.join?' j':d.cols[j+1]?.join?' pj':''}">${e(v)}</td>`}).join('')}</tr>`).join('')}</tbody>${d.total?`<tfoot><tr><td colspan="3">${d.total[0]}</td>${d.total.slice(1).map((n,i)=>`<td data-tot="${BOOKS[i][0]}">${n}</td>`).join('')}<td></td></tr></tfoot>`:''}</table>
   ${d.count?`<p class="ct">${e(d.count)}</p>`:''}<div class="pf">${d.foot.map(f=>`<div>${f.map(ln).join('')}</div>`).join('')}</div>`;
 }
 function setP(id,o){const s=studs.get(id);if(!s)return;const p={...s.p,...o};studs.set(id,{...s,p});put(sp(cid,id),'update',{p})}
@@ -491,7 +493,7 @@ async function docPdf(){
     blank();let y=p?M:M-2;
     if(!p){text('ព្រះរាជាណាចក្រកម្ពុជា',M,y,W-2*M,6,{s:3.9,f:T});text('ជាតិ សាសនា ព្រះមហាក្សត្រ',M,y+6,W-2*M,6,{s:3.7,f:T});orn(y+15);d.left.forEach((t,i)=>text(t,M,y+12+i*5.5,95,5.5,{s:3.3,f:T,al:'left'}));y+=12+d.left.length*5.5;d.title.forEach((t,i)=>text(t,M,y+i*6.5,W-2*M,6.5,{s:i?3.7:4.1,f:T}));y+=d.title.length*6.5+2}
     if(slots[p]||!p)y=head(y);
-    for(let i=0;i<slots[p];i++,r++,y+=rh)d.cols.forEach((k,j)=>{rect(cx[j],y,cw[j],rh);const v=cellv(d,k,r);k.bk?v&&tick(cx[j],y,cw[j],rh):text(v,cx[j],y,cw[j],rh,{al:k.al||'center',s:Math.min(3.1,rh*.64)})});
+    for(let i=0;i<slots[p];i++,r++,y+=rh)d.cols.forEach((k,j)=>{if(!k.join)rect(cx[j],y,cw[j]+(d.cols[j+1]?.join?cw[j+1]:0),rh);const v=cellv(d,k,r);k.bk?v&&tick(cx[j],y,cw[j],rh):text(v,cx[j],y,cw[j],rh,{al:k.al||'center',s:Math.min(3.1,rh*.64)})});
     if(p===slots.length-1){
       if(tot){rect(cx[0],y,cx[3]-cx[0],tot,'#eef6fa');text(d.total[0],cx[0],y,cx[3]-cx[0],tot,{b:true,s:3});d.total.slice(1).forEach((n,i)=>{rect(cx[3+i],y,cw[3+i],tot,'#eef6fa');text(n,cx[3+i],y,cw[3+i],tot,{b:true,s:3})});rect(cx.at(-2),y,cw.at(-1),tot,'#eef6fa');y+=tot}
       y+=1.5;if(d.count){text(d.count,M,y,W-2*M,6,{s:3.1,al:'left'});y+=6}
@@ -513,7 +515,7 @@ async function docXlsx(){
   const h0=r,R=d.two?2:1;for(const h of heads(d)){const a=h0+h.r;if(h.n>1||h.rs>1)w.mergeCells(a,h.x+1,a+h.rs-1,h.x+h.n);w.getCell(a,h.x+1).value=h.t}
   for(let i=0;i<R;i++){w.getRow(h0+i).height=i||!land?27:36;for(let j=1;j<=n;j++)Object.assign(w.getCell(h0+i,j),{font:F({bold:true}),alignment:mid,border:box,fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FFD9EDF5'}}})}
   r=h0+R;const r0=r;
-  for(let i=0;i<d.rows;i++,r++){w.getRow(r).height=21;d.cols.forEach((k,j)=>{const v=cellv(d,k,i);Object.assign(w.getCell(r,j+1),{value:v===''?null:v,font:k.bk?{name:'Segoe UI Symbol',size:11}:F(),border:box,alignment:{horizontal:k.al||'center',vertical:'middle',shrinkToFit:true}})})}
+  for(let i=0;i<d.rows;i++,r++){w.getRow(r).height=21;d.cols.forEach((k,j)=>{const v=cellv(d,k,i);Object.assign(w.getCell(r,j+1),{value:v===''?null:v,font:k.bk?{name:'Segoe UI Symbol',size:11}:F(),border:{top:ln,bottom:ln,...(k.join?{}:{left:ln}),...(d.cols[j+1]?.join?{}:{right:ln})},alignment:{horizontal:k.al||'center',vertical:'middle',shrinkToFit:true}})})}
   if(d.total){w.mergeCells(r,1,r,3);w.getCell(r,1).value=d.total[0];for(let j=1;j<=n;j++){const q=w.getCell(r,j);if(d.cols[j-1].bk){const a=w.getColumn(j).letter;q.value={formula:`COUNTIF(${a}${r0}:${a}${r-1},"✓")`,result:d.total[j-3]}}Object.assign(q,{font:F({bold:true}),border:box,alignment:mid})}w.getRow(r++).height=22}
   if(d.count){line(1,n,d.count,{al:'left'});w.getRow(r++).height=21}
   const f0=r,m=d.foot.length,len=Math.max(...d.foot.map(f=>f.length)),cut=[0];{const S=d.cols.reduce((a,k)=>a+k.w,0);let a=0,i=1;d.cols.forEach((k,j)=>{a+=k.w;if(i<m&&a>=S*i/m-3){cut.push(j+1);i++}});cut[m]=n}
