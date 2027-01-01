@@ -21,6 +21,7 @@
 | `index.html` | រចនាសម្ព័ន្ធទំព័រ |
 | `style.css` | រចនាប័ទ្ម |
 | `app.js` | ការគណនា ការបង្ហាញ និងការរក្សាទុក |
+| `khmerdate.js` | ប្រតិទិនចន្ទគតិខ្មែរ (@thyrith/momentkh, MIT) |
 | `config.js` | URL និង Publishable key របស់ Supabase |
 | `supabase.js` | ការចូលគណនី និងការរក្សាទុកលើ Supabase |
 | `schema.sql` | តារាង និងច្បាប់សុវត្ថិភាព រត់ម្ដងក្នុង SQL Editor |

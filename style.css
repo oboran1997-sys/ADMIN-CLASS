@@ -79,6 +79,28 @@ td input:hover{border-color:var(--rule)}td input:focus{background:var(--tint);ou
 tfoot td{font-weight:600;border-bottom:0;height:44px}
 @media(max-width:600px){.no,.sex{display:none}.name{width:38vw;max-width:38vw}thead .name{white-space:normal}td input{width:58px}}
 
+/* តារាងបំពេញព័ត៌មាន */
+.fill{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+#i-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding:10px 0 12px}
+.pane{border:2px solid var(--blue);border-radius:4px 22px 4px 22px;overflow:hidden;background:var(--panel)}
+.pane>h3{margin:0;padding:8px 16px;background:var(--gold);color:#182a8c;font:400 16px/1.9 Moul,"Khmer OS Muol Light",serif;text-align:center}
+.pane .f{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:8px;align-items:center;padding:5px 14px;color:var(--ink);font-size:15px}
+.pane input{font-size:16px}
+.term{display:grid;grid-template-columns:46px minmax(0,1fr);border-top:2px solid var(--blue)}
+.pane h3+.term{border-top:0}
+.term>b{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;background:var(--side);color:var(--gold);font-size:16px;padding:10px;line-height:1.6}
+.mo{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:6px 12px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.mo .l{display:flex;flex-direction:column;gap:6px}.mo .l>div{display:flex;gap:6px}
+.mo .l strong{min-height:44px;display:flex;align-items:center;line-height:1.5}
+.mo .l input[data-m]{font-weight:600}
+.mo button{flex:none;width:44px;padding:0}
+.mo .d{display:grid;gap:6px;align-content:start}
+.mo .d label{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:6px;font-size:14px}
+.mo .bad{border-color:var(--red)}
+.more{margin:12px 14px;border-style:dashed;border-color:var(--blue);color:var(--blue);width:calc(100% - 28px)}
+.sign{display:flex;justify-content:flex-end;text-align:center;margin-top:18px}.sign p{margin:0}.sign b{display:block;margin-top:44px}
+@media(max-width:520px){.mo{grid-template-columns:minmax(0,1fr)}.mo .d label{grid-template-columns:minmax(0,1fr);gap:0}.mo .d input{font-size:14px;padding-inline:8px}.term{grid-template-columns:38px minmax(0,1fr)}.term>b{padding:6px}}
+
 .sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);padding-block:10px 26px}
 .big{font-size:clamp(44px,7vw,76px);font-weight:700;line-height:1.1;color:var(--blue)}
 .sum dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0;border-top:1px solid var(--rule);padding-top:12px}

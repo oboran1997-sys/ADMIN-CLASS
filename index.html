@@ -24,6 +24,7 @@
   <nav class="menu" aria-label="មុខងារ">
     <h2>មុខងារ</h2>
     <div id="views">
+      <button data-v="info"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 3v3h6V3M8 11h8M8 15h8"/></svg>តារាងព័ត៌មាន</button>
       <button data-v="in"><svg viewBox="0 0 24 24"><path d="M4 4h10M4 9h7M4 14h5M4 19h5M12 20l1-4 7-7 3 3-7 7z"/></svg>បញ្ចូលពិន្ទុ</button>
       <button data-v="out"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21v-7h4v7M10 21V5h4v16M15 21V10h4v11"/></svg>លទ្ធផល និងចំណាត់ថ្នាក់</button>
     </div>
@@ -65,6 +66,14 @@
   <div class="bar"><h2 id="cname"></h2></div>
   <p class="note" id="demo" hidden>នេះជាទិន្នន័យគំរូ។ លុបបានក្នុង «កំណត់ថ្នាក់»។</p>
 
+  <div id="v-info" hidden>
+    <div class="fill">
+      <section class="pane"><h3>ព័ត៌មានគ្រូបន្ទុកថ្នាក់</h3><div id="i-form"></div></section>
+      <section class="pane"><h3>កាលបរិច្ឆេទ ចន្ទគតិ និងសុរិយគតិ</h3><div id="i-months"></div></section>
+    </div>
+    <p class="note">ជ្រើសថ្ងៃ នោះចន្ទគតិ និងសុរិយគតិចេញដោយស្វ័យប្រវត្តិ ហើយអាចកែបាន។ អ្វីដែលបំពេញ រក្សាទុកដោយស្វ័យប្រវត្តិ។</p>
+  </div>
+
   <div id="v-in">
     <div class="tools">
       <div class="seg" id="sems"><button data-s="1">ឆមាសទី១</button><button data-s="2">ឆមាសទី២</button></div>
@@ -82,6 +91,7 @@
       <button id="copy">ចម្លងតារាង</button><button id="csv" hidden>ទាញយក CSV</button></div>
     <div class="sum" id="sum"></div>
     <div class="scroll sheet"><table id="rank"></table></div>
+    <div class="sign" id="sign"></div>
     <p class="note" id="rule"></p>
   </div>
 </section>
@@ -92,6 +102,7 @@
 <dialog id="askd" aria-labelledby="askt"><p id="askt"></p><div class="row end"><button id="ask0">បោះបង់</button><button id="ask1" class="main"></button></div></dialog>
 <div id="toast" role="status" hidden></div>
 
+<script src="khmerdate.js"></script>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 <script src="app.js"></script>

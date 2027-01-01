@@ -50,7 +50,7 @@ const blank=()=>({name:'',subject:'គណិតវិទ្យា',year:'២០�
 
 let db=null,classes=new Map(),studs=new Map(),cid=null,view='in',sem=1,per=null,sort='no',off=null,ready=false,loadedStuds=false,undo=[],sig='',failed=false,dl=null,form=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('gb-'+k);localStorage.setItem('gb-'+k,v)}catch{return null}};
-cid=ls('cid');view=ls('view')==='out'?'out':'in';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
+cid=ls('cid');view=['info','out'].includes(ls('view'))?ls('view'):'in';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
 const C=()=>classes.get(cid);
 
 /* ---------- រក្សាទុក៖ មួយឯកសារ មួយការសរសេរម្ដង ---------- */
@@ -117,8 +117,8 @@ function render(){
   $('demo').hidden=!c.sample;
   for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   for(const b of $('sems').children)b.setAttribute('aria-pressed',+b.dataset.s===sem);
-  $('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
-  view==='in'?grid(c):out(c);
+  $('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
+  view==='in'?grid(c):view==='info'?info(c):out(c);
 }
 const order=()=>[...classes.values()].sort((a,b)=>(a.t||0)-(b.t||0));
 const cols=c=>[...c['s'+sem].map(m=>[m.id,'ខែ'+m.n]),['x'+sem,'ប្រឡងឆមាស']];
@@ -164,11 +164,69 @@ function out(c){
    <div>${LET.map((l,i)=>{const a=y.filter(r=>r.g===i);return`<div class="g${i===5?' f':''}"><b>${l}</b><span>${LAB[i]}</span><i style="width:${a.length/mx*100}%"></i><span>${a.length} នាក់ ស្រី ${fem(a)}</span></div>`}).join('')}</div>`;
   $('rank').innerHTML=none?'':`<thead><tr><th>ចំណាត់ថ្នាក់</th><th class="name">ឈ្មោះសិស្ស</th><th class="sex">ភេទ</th><th>ពិន្ទុ</th><th>និទ្ទេស</th><th>មូលវិចារ</th></tr></thead><tbody>${
     [...y,...n].map(r=>`<tr><td><b>${r.k??'–'}</b></td><td class="name"><button data-who="${e(r.s.id)}">${e(r.s.name)}</button></td><td class="sex">${e(r.s.sex)}</td><td class="${r.g===5?'low':''}">${f(r.v)}</td><td class="${r.g===5?'low':''}"><b>${r.v==null?'–':LET[r.g]}</b></td><td>${r.v==null?'ខ្វះពិន្ទុ':LAB[r.g]}</td></tr>`).join('')}</tbody>`;
+  const dk=per==='year'?'x2':/^s[12]$/.test(per)?'x'+per[1]:per,dt=c.dates[dk]||{};
+  $('sign').innerHTML=none||!(dt.l||dt.s||c.info.teacher)?'':`<div><p>${e(dt.l)}</p><p>${e(dt.s)}</p><p>គ្រូបន្ទុកថ្នាក់</p><b>${e(c.info.teacher)}</b></div>`;
   $('rule').textContent=`មធ្យមភាគឆមាស = មធ្យមភាគខែ × ${100-c.w}% + ប្រឡងឆមាស × ${c.w}%។ ប្រចាំឆ្នាំ = (ឆមាសទី១ + ឆមាសទី២) ÷ 2។ ពិន្ទុស្មើគ្នា មានចំណាត់ថ្នាក់ស្មើគ្នា។ និទ្ទេស៖ ${c.cut.map((t,i)=>LET[i]+' ≥ '+t+'%').join(', ')}។`;
+}
+
+/* ---------- តារាងបំពេញព័ត៌មាន ---------- */
+const FORM=[['teacher','ឈ្មោះគ្រូបន្ទុកថ្នាក់','អូ បូរាណ'],['school','ឈ្មោះសាលារៀន','វិទ្យាល័យ…'],['@name','ឈ្មោះថ្នាក់រៀន','១១A'],['code','លេខកូដសាលា',''],['@year','ឆ្នាំសិក្សា','២០២៦-២០២៧'],['province','ខេត្ត','កណ្ដាល'],['district','ស្រុក',''],['commune','ឃុំ',''],['phone','លេខទូរស័ព្ទ',''],['spec','ឯកទេស','គណិតវិទ្យា'],['teach','ថ្នាក់បង្រៀន','១០A ១១B'],['start','ថ្ងៃចូលរៀន','','date'],['end','ថ្ងៃបញ្ចប់','','date']];
+const YEAR=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+const kh=n=>String(n).replace(/\d/g,d=>String.fromCharCode(0x17E0+ +d));
+function dayText(iso,place){
+  const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso);if(!m)return null;const[y,o,d]=[+m[1],+m[2],+m[3]];
+  const s=(place?place+', ':'')+`ថ្ងៃទី${kh(String(d).padStart(2,'0'))} ខែ${YEAR[o-1]} ឆ្នាំ${kh(y)}`;
+  let l='';try{const k=window.momentkh.fromGregorian(y,o,d).khmer;l=`ថ្ងៃ${k.dayOfWeekName} ${kh(k.day)}${k.moonPhaseName} ខែ${k.monthName} ឆ្នាំ${k.animalYearName} ${k.sakName} ព.ស.${kh(k.beYear)}`}catch{}
+  return{d:iso,l,s};
+}
+let isig='';
+function info(c){
+  const s=JSON.stringify([cid,c.s1.map(m=>m.id),c.s2.map(m=>m.id)]);
+  if(s!==isig){
+    isig=s;
+    $('i-form').innerHTML=FORM.map(([k,n,p,t])=>`<label class="f">${n}<input id="i-${k.replace('@','c-')}" data-i="${k}" type="${t||'text'}" maxlength="120" placeholder="${p?'ឧ. '+p:''}"></label>`).join('');
+    const dates=k=>`<div class="d"><label>ចន្ទគតិ<input data-d="${e(k)}" data-f="l" maxlength="160"></label><label>សុរិយគតិ<input data-d="${e(k)}" data-f="s" maxlength="160"></label></div>`;
+    const pick=(k,n)=>`<input type="date" data-d="${e(k)}" data-f="d" aria-label="ជ្រើសថ្ងៃ ${e(n)}">`;
+    $('i-months').innerHTML=[1,2].map(n=>`<div class="term"><b>ឆមាសទី${'១២'[n-1]}</b><div>${c['s'+n].map(m=>`<div class="mo"><div class="l"><div><input data-m="${e(m.id)}" maxlength="30" aria-label="ឈ្មោះខែ"><button class="del" data-rm="${e(m.id)}" aria-label="ដកខែ ${e(m.n)}">✕</button></div>${pick(m.id,m.n)}</div>${dates(m.id)}</div>`).join('')}<button class="more" data-more="${n}">+ បន្ថែមខែ</button><div class="mo" style="border-bottom:0;border-top:1px solid var(--rule)"><div class="l"><strong>ប្រឡង និងលទ្ធផលឆមាសទី${'១២'[n-1]}</strong>${pick('x'+n,'ឆមាស')}</div>${dates('x'+n)}</div></div></div>`).join('');
+  }
+  const set=(i,v)=>{if(i!==document.activeElement&&!i.classList.contains('bad')&&i.value!==(v||''))i.value=v||''};
+  for(const i of $('i-form').querySelectorAll('input')){const k=i.dataset.i;set(i,k[0]==='@'?c[k.slice(1)]:c.info[k])}
+  for(const i of $('i-months').querySelectorAll('input'))set(i,i.dataset.m?[...c.s1,...c.s2].find(m=>m.id===i.dataset.m)?.n:c.dates[i.dataset.d]?.[i.dataset.f]);
+}
+let it,ijob=null;
+const icommit=()=>{clearTimeout(it);const j=ijob;ijob=null;j?.()};
+function iedit(i,now){
+  const id=cid,v=i.value.trim(),D=i.dataset,c0=C();
+  const must=D.m||D.i?.[0]==='@'&&D.i!=='@year';i.classList.toggle('bad',!!must&&!v);if(must&&!v){clearTimeout(it);ijob=null;if(now)toast('ឈ្មោះមិនអាចទទេបានទេ');return}
+  if(ijob&&ijob.el!==i)icommit();
+  ijob=()=>{const c=classes.get(id);if(!c)return;let o;
+    if(D.i)o=D.i[0]==='@'?{...c,[D.i.slice(1)]:v}:{...c,info:{...c.info,[D.i]:v}};
+    else if(D.m){const f=a=>a.map(m=>m.id===D.m?{...m,n:v}:m);o={...c,s1:f(c.s1),s2:f(c.s2)}}
+    else{const old=c.dates[D.d]||{};o={...c,dates:{...c.dates,[D.d]:D.f==='d'?(dayText(v,c.info.commune)||{...old,d:''}):{...old,[D.f]:v}}}}
+    if(JSON.stringify(o)!==JSON.stringify(c)){saveC(o);render()}};
+  ijob.el=i;clearTimeout(it);now?icommit():it=setTimeout(icommit,700);
+}
+async function dropMonth(id){
+  icommit();const c=C();if(!loadedStuds)return toast('សូមរង់ចាំបញ្ជីសិស្សបើករួចសិន។');
+  const n=c.s1.some(m=>m.id===id)?'s1':'s2',m=c[n].find(m=>m.id===id),all=[...studs.values()].filter(s=>val(s,id)!=null);
+  if(c[n].length<2)return toast('ឆមាសនីមួយៗត្រូវមានយ៉ាងតិចមួយខែ');
+  const d=c.dates[id];
+  if((all.length||d?.l||d?.s)&&!await ask(all.length?`ខែ${m.n} មានពិន្ទុសិស្ស ${all.length} នាក់។ ដកចេញ នឹងលុបពិន្ទុខែនោះ។`:`ដកខែ${m.n} និងកាលបរិច្ឆេទរបស់វា?`,'ដកចេញ'))return;
+  const now=C();if(!now||now.id!==c.id)return;
+  if(all.length)setScores(all.map(s=>[s.id,id,null]));
+  const dates={...now.dates};delete dates[id];saveC({...now,[n]:now[n].filter(m=>m.id!==id),dates});undo=[];sig='';render();
+}
+function addMonth(n){
+  icommit();const c=C(),k='s'+n,at=YEAR.indexOf(c[k].at(-1).n.replace(/^ខែ/,'')),used=new Set([...c.s1,...c.s2].map(m=>m.n));
+  const first=YEAR.indexOf(c[k][0].n.replace(/^ខែ/,'')),free=i=>!used.has(YEAR[(i+12)%12])&&YEAR[(i+12)%12];
+  let name=(at>=0&&free(at+1))||(first>=0&&free(first-1))||YEAR.find(t=>!used.has(t))||'ខែថ្មី';
+  const id='m'+uid();saveC({...c,[k]:[...c[k],{id,n:name}]});sig='';render();
+  const i=$('i-months').querySelector(`[data-m="${id}"]`);i.focus();i.select();toast(`បានបន្ថែមខែ${name.replace(/^ខែ/,'')} ក្នុងឆមាសទី${'១២'[n-1]}`);
 }
 
 /* ---------- ទិន្នន័យ ---------- */
 function pick(id){
+  icommit();isig='';
   off?.();off=null;cid=id;ls('cid',id);studs=new Map();loadedStuds=!db;per=null;undo=[];sig='';$('find').value='';
   if(!db){studs=mem.get(id)||new Map();mem.set(id,studs)}
   else{
@@ -188,7 +246,8 @@ function pick(id){
 const mem=new Map();
 const norm=(x,id)=>({id,no:+x.no||0,name:String(x.name??''),sex:x.sex==='ស'?'ស':x.sex==='ប'?'ប':'',scores:x.scores&&typeof x.scores==='object'?x.scores:{}});
 function normC(x,id){const b=blank(),ms=(a,d)=>Array.isArray(a)&&a.length?a.map(m=>({id:String(m.id).replace(/[^\w-]/g,''),n:String(m.n)})):d;
-  return{id,name:String(x.name||'ថ្នាក់'),subject:String(x.subject||''),year:String(x.year||''),max:+x.max>0?+x.max:100,w:x.w>=0&&x.w<=100?+x.w:50,cut:Array.isArray(x.cut)&&x.cut.length===5?x.cut.map(Number):b.cut,s1:ms(x.s1,b.s1),s2:ms(x.s2,b.s2),t:+x.t||0,sample:!!x.sample}}
+  return{id,name:String(x.name||'ថ្នាក់'),subject:String(x.subject||''),year:String(x.year||''),max:+x.max>0?+x.max:100,w:x.w>=0&&x.w<=100?+x.w:50,cut:Array.isArray(x.cut)&&x.cut.length===5?x.cut.map(Number):b.cut,s1:ms(x.s1,b.s1),s2:ms(x.s2,b.s2),t:+x.t||0,sample:!!x.sample,info:strs(x.info),dates:Object.fromEntries(Object.entries(x.dates&&typeof x.dates==='object'?x.dates:{}).map(([k,v])=>[k,strs(v)]))}}
+function strs(o){return Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([,v])=>typeof v==='string'))}
 const body=({id,...o})=>o;
 const saveC=c=>{classes.set(c.id,c);put(cp(c.id),'set',body(c))};
 const saveS=(s,c=cid)=>{const m=c===cid?studs:mem.get(c);m?.set(s.id,s);put(sp(c,s.id),'set',body(s))};
@@ -248,7 +307,7 @@ function classDlg(id,draft){
     }else{
       let copy=[];
       if(from)try{copy=from===cid&&loadedStuds?[...studs.values()]:db?(await db.collection(cp(from)+'/students').get()).docs.map(d=>norm(d.data(),d.id)):[...(mem.get(from)||new Map()).values()]}catch{return bad('ចម្លងបញ្ជីសិស្សមិនបាន។ សូមព្យាយាមម្ដងទៀត។')}
-      const n=uid();saveC({...o,id:n,t:Date.now(),sample:false});dlg.close();pick(n);
+      const n=uid(),pa=classes.get(from)||C();saveC({...o,id:n,t:Date.now(),sample:false,info:{...pa?.info},dates:from?{...pa?.dates}:{}});dlg.close();pick(n);
       for(const s of copy)saveS({id:uid(),no:s.no,name:s.name,sex:s.sex,scores:{}});
       render();
     }};
@@ -295,6 +354,10 @@ async function clip(t){try{await navigator.clipboard.writeText(t);toast('បា�
 function rows(){const c=C(),[y,n]=ranking(c,per);return[['ចំណាត់ថ្នាក់','ឈ្មោះសិស្ស','ភេទ','ពិន្ទុ','និទ្ទេស','មូលវិចារ'],...[...y,...n].map(r=>[r.k??'',r.s.name,r.s.sex,r.v??'',r.v==null?'':LET[r.g],r.v==null?'ខ្វះពិន្ទុ':LAB[r.g]])].map(r=>r.map(x=>/^[=+\-@]/.test(x)?"'"+x:x))}
 
 /* ---------- ព្រឹត្តិការណ៍ ---------- */
+$('v-info').addEventListener('input',v=>{const i=v.target;if(i.dataset.f!=='d')iedit(i,false)});
+$('v-info').addEventListener('change',v=>iedit(v.target,true));
+$('v-info').addEventListener('click',v=>{const b=v.target.closest('button');if(b?.dataset.rm)dropMonth(b.dataset.rm);if(b?.dataset.more)addMonth(+b.dataset.more)});
+addEventListener('pagehide',()=>{icommit();flush()});
 const menu=o=>{if($('app').classList.contains('open')===o)return;$('app').classList.toggle('open',o);$('burger').setAttribute('aria-expanded',o);(o?$('views').querySelector('button:enabled')||$('m-new'):$('burger')).focus()};
 $('tabs').onclick=v=>{const b=v.target.closest('button');if(b){menu(false);if(b.dataset.c!==cid)pick(b.dataset.c)}};
 $('m-new').onclick=()=>{menu(false);classDlg()};$('m-add').onclick=()=>{menu(false);addDlg()};$('burger').onclick=()=>menu(true);$('scrim').onclick=()=>menu(false);
@@ -333,7 +396,7 @@ G.addEventListener('paste',v=>{const i=v.target;if(!i.matches('input'))return;
 
 function demo(){
   const N='កែវ សុភា ស|ខៀវ ចន្ថា ស|គង់ វិសាល ប|គឹម សុខា ប|ចាន់ ម៉ាលីស ស|ជា រតនៈ ប|ឈឹម ស្រីពៅ ស|ទូច បញ្ញា ប|ទេព សុជាតា ស|នួន សំណាង ប|ប៊ុន ធីតា ស|ផល្លី ដារ៉ា ប|ពេជ្រ មករា ប|មាស កល្យាណ ស|យឹម វុទ្ធី ប|រស់ ចន្ទ្រា ស|លី ហុង ប|សេង សុវណ្ណ ប|សោម បុប្ផា ស|ហេង ពិសិដ្ឋ ប'.split('|'),B=[88,72,64,91,79,55,83,46,76,68,94,59,71,85,42,66,78,52,81,70];
-  const n=uid();saveC({...blank(),id:n,name:'១១A គំរូ',t:Date.now(),sample:true});pick(n);loadedStuds=true;
+  const n=uid();saveC({...blank(),id:n,name:'១១A គំរូ',t:Date.now(),sample:true,info:{},dates:{}});pick(n);loadedStuds=true;
   N.forEach((t,i)=>{const sc={};['a0','a1','a2','a3','x1'].forEach((k,j)=>sc[k]=Math.max(20,Math.min(100,B[i]+((i*7+j*11)%13)-6)));const p=t.split(' ');saveS({id:uid()+i,no:i+1,name:p[0]+' '+p[1],sex:p[2],scores:sc})});
   sem=1;sig='';render();
 }
