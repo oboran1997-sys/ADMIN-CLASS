@@ -48,7 +48,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #gate .say{margin:0 0 30px;font-size:15px}
 #gate .card p{margin:0 0 12px}
 @media(max-width:480px){#gate .box{padding-top:30px;box-shadow:10px 10px 24px var(--dk),-10px -10px 24px var(--lt)}#gate .orb:nth-of-type(1){width:150px;height:150px;top:-30px}}
-#me{padding:10px 12px 0;font-size:14px;color:#c9d2ff;overflow-wrap:anywhere}#me span{display:block;margin:0 8px 4px}
+#me{padding-top:6px;font-size:14px;color:var(--sm);overflow-wrap:anywhere}#me span{display:block;margin:0 8px 4px}
 </style>`);
 const gate = document.createElement('div'); gate.id = 'gate';
 gate.innerHTML = `<div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="box">
