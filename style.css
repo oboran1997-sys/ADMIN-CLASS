@@ -1,5 +1,5 @@
 /* សៀវភៅសរសេរ៖ បន្ទាត់ខៀវ គែមក្រហម ទឹកប៊ិចខៀវ */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1430);--ink:light-dark(#131a3d,#eceefb);--soft:light-dark(#535a80,#a9b0d6);--band:light-dark(#1f35a8,#1a2670);--blue:light-dark(#1f35a8,#9fb0ff);--rule:light-dark(#c5d0f2,#2e3970);--tint:light-dark(#edf1fd,#182047);--red:light-dark(#cf1f33,#ff8290);--panel:light-dark(#fff,#161d40);--gold:#f2c75c;--side:light-dark(#0f4557,#93def2);--sd:light-dark(#08303d,#68bcd4);--sl:light-dark(#18617a,#c2f5ff);--st:light-dark(#eafaff,#0a3352);--sm:light-dark(#b3dfea,#1b5573);--gl:light-dark(#f2c75c,#c98f12);
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1430);--ink:light-dark(#131a3d,#eceefb);--soft:light-dark(#535a80,#a9b0d6);--band:light-dark(#1f35a8,#1a2670);--blue:light-dark(#1f35a8,#9fb0ff);--rule:light-dark(#c5d0f2,#2e3970);--tint:light-dark(#edf1fd,#182047);--red:light-dark(#cf1f33,#ff8290);--panel:light-dark(#fff,#161d40);--gold:#f2c75c;--side:light-dark(#0078a4,#1ba7d6);--sd:light-dark(#005a7d,#1284ab);--sl:light-dark(#1494c4,#49c8f1);--st:light-dark(#fff,#03202f);--sm:light-dark(#d6f1fb,#06364c);--gl:light-dark(#f2c75c,#ffe39a);
 --nb:light-dark(#e6e9f0,#232838);--nd:light-dark(#bcc4d4,#151824);--nl:light-dark(#fff,#31384e);--nt:light-dark(#1b2236,#eef0fa);--nm:light-dark(#545d71,#adb5cc);--na:light-dark(#0b5cc4,#86b4ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -29,7 +29,9 @@ h1{font-size:20px;line-height:1.9;color:var(--st)}
 .menu h2{font:600 14px/1.6 "Kantumruy Pro",sans-serif;color:var(--sm);margin:10px 6px 6px}
 .menu button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-bottom:12px;padding:5px 16px;border:0;background:var(--side);color:var(--st);border-radius:16px;line-height:1.5;box-shadow:6px 6px 13px var(--sd),-5px -5px 12px var(--sl)}
 .menu button svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.menu button:hover{box-shadow:3px 3px 7px var(--sd),-2px -2px 6px var(--sl)}
+@media(hover:hover){.menu button{transition:background .15s,color .15s,transform .15s}
+.menu button:enabled:hover{background:#c9a84c;color:#06222f;transform:translateY(-2px);box-shadow:6px 8px 15px var(--sd),-4px -4px 11px var(--sl)}
+#tabs button:hover::before{border-color:#06222f}#tabs button[aria-pressed=true]:hover::before{background:#06222f}}
 .menu button:active,.menu button[aria-pressed=true]{box-shadow:inset 4px 4px 9px var(--sd),inset -4px -4px 9px var(--sl)}
 .menu button[aria-pressed=true]{font-weight:700}
 .menu button:disabled{opacity:.55;box-shadow:none}
