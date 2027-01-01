@@ -117,7 +117,7 @@ function render(){
   $('demo').hidden=!c.sample;
   for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   for(const b of $('sems').children)b.setAttribute('aria-pressed',+b.dataset.s===sem);
-  $('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
+  $('v-in').className='t'+sem;$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=!undo.length;
   view==='in'?grid(c):view==='info'?info(c):out(c);
 }
 const order=()=>[...classes.values()].sort((a,b)=>(a.t||0)-(b.t||0));
@@ -165,12 +165,15 @@ function out(c){
   $('rank').innerHTML=none?'':`<thead><tr><th>ចំណាត់ថ្នាក់</th><th class="name">ឈ្មោះសិស្ស</th><th class="sex">ភេទ</th><th>ពិន្ទុ</th><th>និទ្ទេស</th><th>មូលវិចារ</th></tr></thead><tbody>${
     [...y,...n].map(r=>`<tr><td><b>${r.k??'–'}</b></td><td class="name"><button data-who="${e(r.s.id)}">${e(r.s.name)}</button></td><td class="sex">${e(r.s.sex)}</td><td class="${r.g===5?'low':''}">${f(r.v)}</td><td class="${r.g===5?'low':''}"><b>${r.v==null?'–':LET[r.g]}</b></td><td>${r.v==null?'ខ្វះពិន្ទុ':LAB[r.g]}</td></tr>`).join('')}</tbody>`;
   const dk=per==='year'?'x2':/^s[12]$/.test(per)?'x'+per[1]:per,dt=c.dates[dk]||{};
-  $('sign').innerHTML=none||!(dt.l||dt.s||c.info.teacher)?'':`<div><p>${e(dt.l)}</p><p>${e(dt.s)}</p><p>គ្រូបន្ទុកថ្នាក់</p><b>${e(c.info.teacher)}</b></div>`;
+  const pt=c.dates['p_'+dk]||{},has2=pt.l||pt.s||c.info.principal;
+  const sg=(d,t,n)=>`<div><p>${e(d.l)}</p><p>${e(d.s)}</p><p>${e(t)}</p><b>${e(n)}</b></div>`;
+  $('sign').innerHTML=none||!(dt.l||dt.s||c.info.teacher||has2)?'':(has2?sg(pt,c.info.ptitle||'នាយកសាលា',c.info.principal):'<div></div>')+sg(dt,'គ្រូបន្ទុកថ្នាក់',c.info.teacher);
   $('rule').textContent=`មធ្យមភាគឆមាស = មធ្យមភាគខែ × ${100-c.w}% + ប្រឡងឆមាស × ${c.w}%។ ប្រចាំឆ្នាំ = (ឆមាសទី១ + ឆមាសទី២) ÷ 2។ ពិន្ទុស្មើគ្នា មានចំណាត់ថ្នាក់ស្មើគ្នា។ និទ្ទេស៖ ${c.cut.map((t,i)=>LET[i]+' ≥ '+t+'%').join(', ')}។`;
 }
 
 /* ---------- តារាងបំពេញព័ត៌មាន ---------- */
 const FORM=[['teacher','ឈ្មោះគ្រូបន្ទុកថ្នាក់','អូ បូរាណ'],['school','ឈ្មោះសាលារៀន','វិទ្យាល័យ…'],['@name','ឈ្មោះថ្នាក់រៀន','១១A'],['code','លេខកូដសាលា',''],['@year','ឆ្នាំសិក្សា','២០២៦-២០២៧'],['province','ខេត្ត','កណ្ដាល'],['district','ស្រុក',''],['commune','ឃុំ',''],['phone','លេខទូរស័ព្ទ',''],['spec','ឯកទេស','គណិតវិទ្យា'],['teach','ថ្នាក់បង្រៀន','១០A ១១B'],['start','ថ្ងៃចូលរៀន','','date'],['end','ថ្ងៃបញ្ចប់','','date']];
+const PFORM=[['principal','ឈ្មោះនាយកសាលា','សុខ សុភា'],['ptitle','តួនាទី','នាយកសាលា']];
 const YEAR=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
 const kh=n=>String(n).replace(/\d/g,d=>String.fromCharCode(0x17E0+ +d));
 function dayText(iso,place){
@@ -187,11 +190,14 @@ function info(c){
     $('i-form').innerHTML=FORM.map(([k,n,p,t])=>`<label class="f">${n}<input id="i-${k.replace('@','c-')}" data-i="${k}" type="${t||'text'}" maxlength="120" placeholder="${p?'ឧ. '+p:''}"></label>`).join('');
     const dates=k=>`<div class="d"><label>ចន្ទគតិ<input data-d="${e(k)}" data-f="l" maxlength="160"></label><label>សុរិយគតិ<input data-d="${e(k)}" data-f="s" maxlength="160"></label></div>`;
     const pick=(k,n)=>`<input type="date" data-d="${e(k)}" data-f="d" aria-label="ជ្រើសថ្ងៃ ${e(n)}">`;
-    $('i-months').innerHTML=[1,2].map(n=>`<div class="term"><b>ឆមាសទី${'១២'[n-1]}</b><div>${c['s'+n].map(m=>`<div class="mo"><div class="l"><div><input data-m="${e(m.id)}" maxlength="30" aria-label="ឈ្មោះខែ"><button class="del" data-rm="${e(m.id)}" aria-label="ដកខែ ${e(m.n)}">✕</button></div>${pick(m.id,m.n)}</div>${dates(m.id)}</div>`).join('')}<button class="more" data-more="${n}">+ បន្ថែមខែ</button><div class="mo" style="border-bottom:0;border-top:1px solid var(--rule)"><div class="l"><strong>ប្រឡង និងលទ្ធផលឆមាសទី${'១២'[n-1]}</strong>${pick('x'+n,'ឆមាស')}</div>${dates('x'+n)}</div></div></div>`).join('');
+    $('i-months').innerHTML=[1,2].map(n=>`<div class="term t${n}"><b>ឆមាសទី${'១២'[n-1]}</b><div>${c['s'+n].map(m=>`<div class="mo"><div class="l"><div><input data-m="${e(m.id)}" maxlength="30" aria-label="ឈ្មោះខែ"><button class="del" data-rm="${e(m.id)}" aria-label="ដកខែ ${e(m.n)}">✕</button></div>${pick(m.id,m.n)}</div>${dates(m.id)}</div>`).join('')}<button class="more" data-more="${n}">+ បន្ថែមខែ</button><div class="mo" style="border-bottom:0;border-top:1px solid var(--rule)"><div class="l"><strong>ប្រឡង និងលទ្ធផលឆមាសទី${'១២'[n-1]}</strong>${pick('x'+n,'ឆមាស')}</div>${dates('x'+n)}</div></div></div>`).join('');
+    $('p-form').innerHTML=PFORM.map(([k,n,p])=>`<label class="f">${n}<input id="i-${k}" data-i="${k}" maxlength="120" placeholder="ឧ. ${p}"></label>`).join('');
+    $('p-months').innerHTML='<button class="copyd" id="p-copy">ចម្លងថ្ងៃពីគ្រូបន្ទុកថ្នាក់ទៅកន្លែងទទេ</button>'+[1,2].map(n=>`<div class="term t${n}"><b>ឆមាសទី${'១២'[n-1]}</b><div>${[...c['s'+n].map(m=>m.id),'x'+n].map(k=>`<div class="mo"><div class="l"><strong data-n="${e(k)}"></strong>${pick('p_'+k,'សម្រាប់នាយកសាលា')}</div>${dates('p_'+k)}</div>`).join('')}</div></div>`).join('');
   }
   const set=(i,v)=>{if(i!==document.activeElement&&!i.classList.contains('bad')&&i.value!==(v||''))i.value=v||''};
-  for(const i of $('i-form').querySelectorAll('input')){const k=i.dataset.i;set(i,k[0]==='@'?c[k.slice(1)]:c.info[k])}
-  for(const i of $('i-months').querySelectorAll('input'))set(i,i.dataset.m?[...c.s1,...c.s2].find(m=>m.id===i.dataset.m)?.n:c.dates[i.dataset.d]?.[i.dataset.f]);
+  for(const b of $('p-months').querySelectorAll('[data-n]')){const k=b.dataset.n,m=[...c.s1,...c.s2].find(m=>m.id===k);b.textContent=m?'ខែ'+m.n.replace(/^ខែ/,''):'ប្រឡង និងលទ្ធផលឆមាសទី'+'១២'[k[1]-1]}
+  for(const i of $('v-info').querySelectorAll('[data-i]')){const k=i.dataset.i;set(i,k[0]==='@'?c[k.slice(1)]:c.info[k])}
+  for(const i of $('v-info').querySelectorAll('[data-m],[data-d]'))set(i,i.dataset.m?[...c.s1,...c.s2].find(m=>m.id===i.dataset.m)?.n:c.dates[i.dataset.d]?.[i.dataset.f]);
 }
 let it,ijob=null;
 const icommit=()=>{clearTimeout(it);const j=ijob;ijob=null;j?.()};
@@ -206,15 +212,20 @@ function iedit(i,now){
     if(JSON.stringify(o)!==JSON.stringify(c)){saveC(o);render()}};
   ijob.el=i;clearTimeout(it);now?icommit():it=setTimeout(icommit,700);
 }
+function copyDates(){
+  icommit();const c=C(),dates={...c.dates};let n=0;
+  for(const k of [...c.s1,...c.s2].map(m=>m.id).concat('x1','x2')){const a=dates[k],b=dates['p_'+k];if((a?.l||a?.s)&&!(b?.l||b?.s)){dates['p_'+k]={...a};n++}}
+  if(n){saveC({...c,dates});render()}toast(n?`បានចម្លងថ្ងៃ ${n} កន្លែង`:'គ្មានថ្ងៃត្រូវចម្លងទេ');
+}
 async function dropMonth(id){
   icommit();const c=C();if(!loadedStuds)return toast('សូមរង់ចាំបញ្ជីសិស្សបើករួចសិន។');
   const n=c.s1.some(m=>m.id===id)?'s1':'s2',m=c[n].find(m=>m.id===id),all=[...studs.values()].filter(s=>val(s,id)!=null);
   if(c[n].length<2)return toast('ឆមាសនីមួយៗត្រូវមានយ៉ាងតិចមួយខែ');
-  const d=c.dates[id];
+  const d=c.dates[id]?.l||c.dates[id]?.s?c.dates[id]:c.dates['p_'+id];
   if((all.length||d?.l||d?.s)&&!await ask(all.length?`ខែ${m.n} មានពិន្ទុសិស្ស ${all.length} នាក់។ ដកចេញ នឹងលុបពិន្ទុខែនោះ។`:`ដកខែ${m.n} និងកាលបរិច្ឆេទរបស់វា?`,'ដកចេញ'))return;
   const now=C();if(!now||now.id!==c.id)return;
   if(all.length)setScores(all.map(s=>[s.id,id,null]));
-  const dates={...now.dates};delete dates[id];saveC({...now,[n]:now[n].filter(m=>m.id!==id),dates});undo=[];sig='';render();
+  const dates={...now.dates};delete dates[id];delete dates['p_'+id];saveC({...now,[n]:now[n].filter(m=>m.id!==id),dates});undo=[];sig='';render();
 }
 function addMonth(n){
   icommit();const c=C(),k='s'+n,at=YEAR.indexOf(c[k].at(-1).n.replace(/^ខែ/,'')),used=new Set([...c.s1,...c.s2].map(m=>m.n));
@@ -356,7 +367,7 @@ function rows(){const c=C(),[y,n]=ranking(c,per);return[['ចំណាត់ថ�
 /* ---------- ព្រឹត្តិការណ៍ ---------- */
 $('v-info').addEventListener('input',v=>{const i=v.target;if(i.dataset.f!=='d')iedit(i,false)});
 $('v-info').addEventListener('change',v=>iedit(v.target,true));
-$('v-info').addEventListener('click',v=>{const b=v.target.closest('button');if(b?.dataset.rm)dropMonth(b.dataset.rm);if(b?.dataset.more)addMonth(+b.dataset.more)});
+$('v-info').addEventListener('click',v=>{const b=v.target.closest('button');if(b?.id==='p-copy')copyDates();if(b?.dataset.rm)dropMonth(b.dataset.rm);if(b?.dataset.more)addMonth(+b.dataset.more)});
 addEventListener('pagehide',()=>{icommit();flush()});
 const menu=o=>{if($('app').classList.contains('open')===o)return;$('app').classList.toggle('open',o);$('burger').setAttribute('aria-expanded',o);(o?$('views').querySelector('button:enabled')||$('m-new'):$('burger')).focus()};
 $('tabs').onclick=v=>{const b=v.target.closest('button');if(b){menu(false);if(b.dataset.c!==cid)pick(b.dataset.c)}};

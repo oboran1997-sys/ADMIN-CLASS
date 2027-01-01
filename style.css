@@ -81,7 +81,7 @@ tfoot td{font-weight:600;border-bottom:0;height:44px}
 
 /* តារាងបំពេញព័ត៌មាន */
 .fill{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
-#i-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding:10px 0 12px}
+#i-form,#p-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));padding:10px 0 12px}
 .pane{border:2px solid var(--blue);border-radius:4px 22px 4px 22px;overflow:hidden;background:var(--panel)}
 .pane>h3{margin:0;padding:8px 16px;background:var(--gold);color:#182a8c;font:400 16px/1.9 Moul,"Khmer OS Muol Light",serif;text-align:center}
 .pane .f{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:8px;align-items:center;padding:5px 14px;color:var(--ink);font-size:15px}
@@ -97,8 +97,13 @@ tfoot td{font-weight:600;border-bottom:0;height:44px}
 .mo .d{display:grid;gap:6px;align-content:start}
 .mo .d label{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:6px;font-size:14px}
 .mo .bad{border-color:var(--red)}
-.more{margin:12px 14px;border-style:dashed;border-color:var(--blue);color:var(--blue);width:calc(100% - 28px)}
-.sign{display:flex;justify-content:flex-end;text-align:center;margin-top:18px}.sign p{margin:0}.sign b{display:block;margin-top:44px}
+.t1{--tc:#1f4fc4;--tt:light-dark(#eaf1ff,#14224f)}.t2{--tc:#a3152b;--tt:light-dark(#fdeef0,#35152a)}
+.term{background:var(--tt)}.term>b{background:var(--tc);color:#fff}.pane .term{border-color:var(--tc)}
+#p-months .term:first-child{border-top:2px solid var(--tc)}
+#sems button[aria-pressed=true]{background:var(--tc)}#sems{border-color:var(--tc)}#v-in thead th{background:var(--tt);border-bottom:2px solid var(--tc)}
+.copyd{margin:2px 14px 14px;color:var(--blue);border-color:var(--blue)}
+.more{background:var(--panel);margin:12px 14px;border-style:dashed;border-color:var(--tc);color:light-dark(var(--tc),#fff);width:calc(100% - 28px)}
+.sign{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;text-align:center;margin-top:18px}.sign>div{flex:1 1 280px}.sign p{margin:0;min-height:1.65em}.sign b{display:block;margin-top:44px}
 @media(max-width:520px){.mo{grid-template-columns:minmax(0,1fr)}.mo .d label{grid-template-columns:minmax(0,1fr);gap:0}.mo .d input{font-size:14px;padding-inline:8px}.term{grid-template-columns:38px minmax(0,1fr)}.term>b{padding:6px}}
 
 .sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);padding-block:10px 26px}
