@@ -42,6 +42,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #gate .no{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:24px;font-size:15px;color:var(--mu)}
 #gate .no button{width:52px;min-height:52px;height:52px;flex:none;margin:0;padding:0;border-radius:50%;font-size:28px;line-height:1;font-weight:400}
 #gate .hint{margin:14px 0 0;font-size:15px;color:var(--tx)}
+#gate .link{display:block;width:auto;min-height:44px;margin:0 0 4px auto;padding:4px 6px;box-shadow:none;background:none;font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+#gate .link:hover,#gate .link:active{box-shadow:none;color:var(--tx)}#gate .back{margin:14px auto 0}
+#gate .say{margin:0 0 30px;font-size:15px}
 #gate .card p{margin:0 0 12px}
 @media(max-width:480px){#gate .box{padding-top:30px;box-shadow:10px 10px 24px var(--dk),-10px -10px 24px var(--lt)}#gate .orb:nth-of-type(1){width:150px;height:150px;top:-30px}}
 #me{padding:10px 12px 0;font-size:14px;color:#c9d2ff;overflow-wrap:anywhere}#me span{display:block;margin:0 8px 4px}
@@ -57,24 +60,28 @@ const say = (t, retry) => { inn.innerHTML = '<div class="card"><p role="alert"><
 say('កំពុងភ្ជាប់…');
 
 /* «ចងចាំខ្ញុំ»៖ បើមិនធីក ការចូលគណនីផុតពេលបិទផ្ទាំង */
-let keep = true;
+let keep = false;
 const safe = fn => { try { return fn(); } catch { return null; } };
 const session = {
-  getItem: k => { const t = safe(() => sessionStorage.getItem(k)); if (t !== null) { keep = false; return t; } return safe(() => localStorage.getItem(k)); },
+  getItem: k => { const t = safe(() => sessionStorage.getItem(k)); if (t !== null) { keep = false; return t; } const l = safe(() => localStorage.getItem(k)); if (l !== null) keep = true; return l; },
   setItem: (k, v) => { safe(() => (keep ? localStorage : sessionStorage).setItem(k, v)); safe(() => (keep ? sessionStorage : localStorage).removeItem(k)); },
   removeItem: k => { safe(() => localStorage.removeItem(k)); safe(() => sessionStorage.removeItem(k)); }
 };
 
-function login() {
+function login(note, mail) {
   return new Promise(done => {
     inn.innerHTML = `<form><label class="fld"><input id="g-mail" type="email" autocomplete="username" placeholder=" " required><span>អ៊ីមែល</span></label>
       <div class="fld"><input id="g-pass" type="password" autocomplete="current-password" placeholder=" " aria-label="ពាក្យសម្ងាត់" required><span aria-hidden="true">ពាក្យសម្ងាត់</span>
         <button type="button" id="g-eye" aria-label="បង្ហាញពាក្យសម្ងាត់" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-      <label class="keep"><input id="g-keep" type="checkbox" checked>ចងចាំខ្ញុំលើឧបករណ៍នេះ</label>
-      <p class="err" role="alert"></p><button class="main">ចូលគណនី</button>
+      <label class="keep"><input id="g-keep" type="checkbox">ចងចាំខ្ញុំលើឧបករណ៍នេះ</label>
+      <p class="err" role="alert"></p><button type="button" class="link" id="g-forgot">ភ្លេចពាក្យសម្ងាត់?</button>
+      <button class="main">ចូលគណនី</button>
       <div class="no">មិនទាន់មានគណនី?<button type="button" id="g-no" aria-label="របៀបទទួលបានគណនី" aria-expanded="false">+</button></div>
       <p class="hint" id="g-hint" hidden>សូមទាក់ទងអ្នកគ្រប់គ្រងប្រព័ន្ធ ដើម្បីបង្កើតគណនីឲ្យលោកគ្រូ អ្នកគ្រូ។</p></form>`;
+    if (note) inn.querySelector('.err').textContent = note;
     const f = inn.firstChild, b = f.querySelector('.main'), er = f.querySelector('.err'), pass = f.querySelector('#g-pass');
+    if (mail) f.querySelector('#g-mail').value = mail;
+    f.querySelector('#g-forgot').onclick = () => done(forgot(f.querySelector('#g-mail').value.trim()));
     f.querySelector('#g-eye').onclick = v => { const on = pass.type === 'password'; pass.type = on ? 'text' : 'password'; v.currentTarget.setAttribute('aria-pressed', on); };
     f.querySelector('#g-no').onclick = v => { const t = f.querySelector('#g-hint'); t.hidden = !t.hidden; v.currentTarget.setAttribute('aria-expanded', !t.hidden); };
     f.onsubmit = async v => {
@@ -87,6 +94,43 @@ function login() {
         : error.status === 429 ? 'ព្យាយាមច្រើនដងពេក។ សូមរង់ចាំបន្តិច។'
         : error.status === 401 ? 'Publishable key ក្នុង config.js មិនត្រឹមត្រូវ។'
         : 'ភ្ជាប់ទៅ Supabase មិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត URL ក្នុង config.js និងថាតើ project ត្រូវបានផ្អាកឬទេ។';
+    };
+  });
+}
+
+/* ភ្លេចពាក្យសម្ងាត់៖ ផ្ញើតំណទៅអ៊ីមែល រួចកំណត់ពាក្យសម្ងាត់ថ្មី */
+function forgot(mail) {
+  return new Promise(done => {
+    inn.innerHTML = `<form><p class="say">បញ្ចូលអ៊ីមែលគណនី។ យើងនឹងផ្ញើតំណសម្រាប់កំណត់ពាក្យសម្ងាត់ថ្មី។</p>
+      <label class="fld"><input id="g-mail" type="email" autocomplete="username" placeholder=" " required><span>អ៊ីមែល</span></label>
+      <p class="err" role="alert"></p><button class="main">ផ្ញើតំណ</button><button type="button" class="link back">ត្រឡប់ទៅចូលគណនី</button></form>`;
+    const f = inn.firstChild, i = f.querySelector('input'), b = f.querySelector('.main'), er = f.querySelector('.err');
+    i.value = mail; i.focus();
+    f.querySelector('.back').onclick = () => done(login('', i.value.trim()));
+    f.onsubmit = async v => {
+      v.preventDefault(); b.disabled = true; er.textContent = '';
+      const { error } = await sb.auth.resetPasswordForEmail(i.value.trim(), { redirectTo: location.origin + location.pathname });
+      b.disabled = false;
+      if (error) { er.textContent = error.status === 429 ? 'បានផ្ញើច្រើនដងពេក។ សូមរង់ចាំប្រហែលមួយម៉ោង។' : error.code === 'email_address_not_authorized' ? 'Supabase មិនទាន់អាចផ្ញើទៅអ៊ីមែលនេះទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រងប្រព័ន្ធ។' : 'ផ្ញើអ៊ីមែលមិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត ឬទាក់ទងអ្នកគ្រប់គ្រងប្រព័ន្ធ។'; return; }
+      f.querySelector('.say').textContent = `បើ ${i.value.trim()} មានគណនី អ៊ីមែលនឹងទៅដល់ក្នុងប៉ុន្មាននាទី។ សូមបើកតំណក្នុងអ៊ីមែល ហើយពិនិត្យប្រអប់ Spam ផង។`;
+      f.querySelector('.fld').hidden = true; b.hidden = true;
+    };
+  });
+}
+function newPassword(user) {
+  return new Promise(done => {
+    inn.innerHTML = `<form><p class="say"></p><input type="email" autocomplete="username" hidden>
+      <label class="fld"><input id="g-new" type="password" autocomplete="new-password" minlength="8" placeholder=" " required><span>ពាក្យសម្ងាត់ថ្មី</span></label>
+      <label class="fld"><input id="g-new2" type="password" autocomplete="new-password" placeholder=" " required><span>វាយម្ដងទៀត</span></label>
+      <p class="err" role="alert"></p><button class="main">រក្សាទុកពាក្យសម្ងាត់</button></form>`;
+    const f = inn.firstChild, b = f.querySelector('.main'), er = f.querySelector('.err'), a = f.querySelector('#g-new'), c = f.querySelector('#g-new2');
+    f.querySelector('.say').textContent = `កំណត់ពាក្យសម្ងាត់ថ្មីសម្រាប់ ${user.email} (យ៉ាងតិច ៨ តួ)`; f.querySelector('[type=email]').value = user.email;
+    f.onsubmit = async v => {
+      v.preventDefault(); er.textContent = '';
+      if (a.value !== c.value) { er.textContent = 'ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នា។'; return; }
+      b.disabled = true; const { error } = await sb.auth.updateUser({ password: a.value }); b.disabled = false;
+      if (!error) return done();
+      er.textContent = error.code === 'same_password' ? 'សូមប្រើពាក្យសម្ងាត់ខុសពីមុន។' : error.code === 'weak_password' ? 'ពាក្យសម្ងាត់ងាយពេក។ សូមប្រើអក្សរ លេខ និងសញ្ញាលាយគ្នា។' : 'រក្សាទុកមិនបាន។ សូមស្នើតំណថ្មីម្ដងទៀត។';
     };
   });
 }
@@ -187,9 +231,14 @@ async function start() {
   try {
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = LIB; s.integrity = SRI; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.append(s); });
   } catch { say('ទាញយកកម្មវិធី Supabase មិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត។', true); return never; }
+  // កំណែថ្មីសួរចូលគណនីពេលបើក លើកលែងតែបានធីក «ចងចាំខ្ញុំ»
+  safe(() => { if (localStorage.getItem('gradebook-login') !== '2') { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); localStorage.setItem('gradebook-login', '2'); } });
+  const hash = new URLSearchParams(location.hash.slice(1)), reset = /^(recovery|invite)$/.test(hash.get('type') || '') && hash.has('access_token'), badLink = hash.has('error');
   sb = window.supabase.createClient(origin, key, { auth: { storage: session } });
   const { data } = await sb.auth.getSession();
-  me = (data.session || await login()).user;
+  if (reset || badLink) history.replaceState(null, '', location.pathname + location.search);
+  if (reset && data.session) { me = data.session.user; await newPassword(me); }
+  else me = (data.session || await login(reset || badLink ? 'តំណនេះផុតកំណត់ ឬបានប្រើរួចហើយ។ សូមចុច «ភ្លេចពាក្យសម្ងាត់?» ម្ដងទៀត។' : '')).user;
   say('កំពុងបើកបញ្ជីពិន្ទុ…');
   try { await run(sb.from('classes').select('id').limit(1)); await run(sb.from('students').select('id').limit(1)); }
   catch (x) { say(x.missing ? 'Supabase មិនទាន់មានតារាង។ សូមរត់ schema.sql ក្នុង SQL Editor សិន។' : x.code === 'invalid_argument' ? 'Supabase មិនអនុញ្ញាតឲ្យបើកទិន្នន័យ។ សូមរត់ schema.sql ម្ដងទៀត ឬចូលគណនីឡើងវិញ។' : 'ភ្ជាប់ទៅ Supabase មិនបាន។ Project អាចត្រូវបានផ្អាក។', true);
