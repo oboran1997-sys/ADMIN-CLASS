@@ -371,8 +371,8 @@ async function xlsx(){
 }
 // គូរលើ canvas ដើម្បីឲ្យជើងអក្សរខ្មែរត្រឹមត្រូវ រួចដាក់ចូល PDF (ខ្នាតជា mm)
 async function kit(W,H){
-  const q=200/25.4,M=8,B='"Kantumruy Pro","Khmer OS Battambang",sans-serif',T='Moul,"Khmer OS Muol Light",serif';
-  await Promise.all([`400 20px "Kantumruy Pro"`,`700 20px "Kantumruy Pro"`,`20px Moul`].map(f=>document.fonts.load(f,'កខ្មែរ A1').catch(()=>{})));
+  const q=200/25.4,M=8,B='"Battambang","Khmer OS Battambang",sans-serif',T='Moul,"Khmer OS Muol Light",serif';
+  await Promise.all([`400 20px "Battambang"`,`700 20px "Battambang"`,`20px Moul`].map(f=>document.fonts.load(f,'កខ្មែរ A1').catch(()=>{})));
   const cv=document.createElement('canvas');cv.width=Math.round(W*q);cv.height=Math.round(H*q);const g=cv.getContext('2d'),pages=[];
   const font=(s,b,f)=>g.font=`${b?700:400} ${s*q}px ${f||B}`;
   const seg=window.Intl?.Segmenter?new Intl.Segmenter('km',{granularity:'word'}):null;
