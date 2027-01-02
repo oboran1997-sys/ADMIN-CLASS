@@ -174,7 +174,7 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 #d-tabs button{min-height:50px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);box-shadow:6px 6px 13px var(--nd),-6px -6px 13px var(--nl)}
 #d-tabs button[aria-pressed=true]{background:var(--side);color:var(--st);font-weight:700;box-shadow:6px 6px 13px var(--nd),-6px -6px 13px var(--nl)}
 .acts label{display:flex;align-items:center;gap:10px;color:var(--nm)}.acts input[type=date]{width:170px;min-height:52px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);box-shadow:var(--in)}
-#d-need button{border:0;background:none;padding:0 4px;min-height:36px;color:var(--na);text-decoration:underline}
+:is(#d-need,#k-need) button{border:0;background:none;padding:0 4px;min-height:36px;color:var(--na);text-decoration:underline}
 #paper{min-width:820px;background:#fff;color:#10222c;padding:26px 24px 30px;color-scheme:light;line-height:1.55;font-size:14px}#paper.wide{min-width:1120px}
 #paper p{margin:0;min-height:1.55em}#paper .mu{font-family:Moul,"Khmer OS Muol Light",serif;line-height:1.9}
 .ph{text-align:center;position:relative}.ph .lf{text-align:left}.ph .tt{font-size:16px}
@@ -258,5 +258,5 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0}
 #rkp p{margin:0;min-height:1.6em}#rkp .mu{font-family:Moul,"Khmer OS Muol Light",serif;line-height:1.95}#rkp .top,#rkp .tt{color:#00f;text-align:center}#rkp .tt{font-size:16px}
 #rkp .top{display:flex;justify-content:space-between}#rkp .top>div:first-child{padding-top:16px}#rkp .orn{margin:8px auto 0}
 #rkp table{table-layout:fixed;border-collapse:collapse;margin-top:10px;width:100%}#rkp th,#rkp td{position:static;border:1px solid #5d7480;padding:3px 4px;height:32px;line-height:1.4;background:none;text-align:center;color:#10222c;white-space:normal}
-#rkp th{background:#d9e2f3;font:400 12px/1.7 Moul,"Khmer OS Muol Light",serif;vertical-align:middle}#rkp td.k0{background:#d9e2f3}#rkp td.k1,#rkp td.k2{text-align:left}#rkp td.k1{border-right-style:hidden}#rkp td.k6,#rkp td.k7{color:#f00;font-weight:700}
+#rkp th{background:#d9e2f3;font:400 12px/1.7 Moul,"Khmer OS Muol Light",serif;vertical-align:middle}#rkp td.k0{background:#d9e2f3}#rkp td.k1,#rkp td.k2{text-align:left}#rkp td.k1{border-right-style:hidden}#rkp td.k6{color:#f00}#rkp td.k6,#rkp td.k7{font-weight:700}
 #rkp .st{display:flex;gap:16px;margin:10px 0}#rkp .st>div{flex:1}#rkp .st p{display:grid;grid-template-columns:minmax(0,1fr) 38px 42px 70px 38px 42px;align-items:center;text-align:center}#rkp .st p>span:first-child{text-align:left;padding-left:8px}#rkp .r{color:#f00}#rkp .b{color:#00f}
