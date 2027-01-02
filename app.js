@@ -533,6 +533,11 @@ const aper=c=>[1,2].flatMap(n=>[...c['s'+n].map(m=>({id:m.id,n,t:'ខែ'+m.n.re
 const atitle=(c,p)=>p.x?`បញ្ជីពិន្ទុប្រឡងឆមាសទី${'១២'[p.n-1]}`:`បញ្ជីពិន្ទុប្រចាំ${p.t}`;
 const mkeys=(s,id)=>Object.keys(s.scores||{}).filter(k=>(k===id||k.startsWith(id+'.'))&&val(s,k)!=null);
 const gp=(c,p)=>{const i=c.cut.findIndex(t=>p>=t-1e-9);return i<0?5:i};
+// និទ្ទេស ២ ប្រភេទ៖ 'l' = A–F, 'w' = ល្អ ល្អបង្គួរ មធ្យម ខ្សោយ។ m = មធ្យមភាគទាបបំផុតលើ 50, k = លេខពណ៌
+let gk=ls('gk')==='w'?'w':'l';
+const GC=['#0b7a35','#0b5cc4','#7a2fb5','#806000','#c44a00','#c2182b','#5b6472']; // A B C D E F បោះបង់ (ត្រូវគ្នានឹង style.css)
+const gscale=c=>{const at=q=>q/100*TOP;return gk==='w'?[['ល្អ',at(c.cut[1]),0],['ល្អបង្គួរ',at((c.cut[3]+c.cut[2])/2),1],['មធ្យម',at(c.cut[4]),4],['ខ្សោយ',-1,5]].map(([t,m,k])=>({t,m,k})):LET.map((t,i)=>({t,m:i<5?at(c.cut[i]):-1,k:i}))};
+const gof=(c,v)=>{const S=gscale(c);return S.find(x=>v>=x.m-1e-9)||S.at(-1)};
 function calc(c,p){
   const L=[...studs.values()].sort((a,b)=>a.no-b.no).map(s=>{const v=c.subj.map(j=>val(s,ak(p,j.id))),h=v.filter(x=>x!=null);return{s,v,sum:h.length?h.reduce((a,b)=>a+b,0):null}});
   const on=L.filter(r=>r.sum!=null),many=on.length>=L.length/2&&on.length>0;
@@ -545,11 +550,12 @@ function calc(c,p){
     lv:[['ល្អ',at(c.cut[1]),1e9],['ល្អបង្គួរ',at(mid),at(c.cut[1])],['មធ្យម',at(c.cut[4]),at(mid)],['ខ្សោយ',-1,at(c.cut[4])]].map(([t,a,b])=>[t,a,b,two(ok.filter(r=>r.avg>=a&&r.avg<b))]),
     sub:c.subj.map((j,x)=>LET.map((_,i)=>two(L.filter(r=>r.v[x]!=null&&gp(c,r.v[x]/j.max*100)===i))))};
 }
-const glab=r=>r.quit?'បោះបង់':r.g<0?'–':LET[r.g];
+const glab=(c,r,no='–')=>r.quit?{t:'បោះបង់',k:6}:r.g<0?{t:no,k:''}:gof(c,r.avg);
 function allv(c){
   const P=aper(c);if(!P.some(p=>p.id===ap))ap=P[0].id;const p=P.find(x=>x.id===ap);
   const cnt=id=>[...studs.values()].filter(s=>c.subj.some(j=>val(s,ak(id,j.id))!=null)).length;
   $('a-per').innerHTML=[1,2].map(n=>`<div class="t${n}"><b>ឆមាសទី${'១២'[n-1]}</b>${P.filter(x=>x.n===n).map(x=>`<button data-p="${e(x.id)}" aria-pressed="${x.id===ap}">${e(x.t)}<small>${cnt(x.id)}/${studs.size}</small></button>`).join('')}</div>`).join('');
+  for(const b of $('a-gk').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.k===gk);
   $('a-title').textContent=atitle(c,p);$('v-all').className='t'+p.n;
   const A=calc(c,ap),s=JSON.stringify([cid,ap,loadedStuds,c.subj,A.L.map(r=>[r.s.id,r.s.name,r.s.sex])]);
   $('a-x').disabled=$('a-pdf').disabled=!A.L.length;
@@ -559,12 +565,12 @@ function allv(c){
   const T=new Map([...$('agrid').querySelectorAll('tr[data-s]')].map(t=>[t.dataset.s,t]));
   for(const r of A.L){const tr=T.get(r.s.id);if(!tr)continue;
     tr.querySelectorAll('input').forEach((i,x)=>{const v=r.v[x];if(i!==document.activeElement&&!i.classList.contains('bad')){const t=v==null?'':String(v);if(i.value!==t)i.value=t}i.classList.toggle('low',v!=null&&gp(c,v/c.subj[x].max*100)===5)});
-    const k=tr.querySelectorAll('.calc');[r.sum==null?'–':f(r.sum),r.avg==null?'–':r.avg.toFixed(2),r.k??'–',glab(r)].forEach((t,x)=>{if(k[x].textContent!==t+'')k[x].textContent=t});
-    k[1].classList.toggle('low',r.g===5);k[3].classList.toggle('low',r.g===5||r.quit)}
+    const k=tr.querySelectorAll('.calc');[r.sum==null?'–':f(r.sum),r.avg==null?'–':r.avg.toFixed(2),r.k??'–',glab(c,r).t].forEach((t,x)=>{if(k[x].textContent!==t+'')k[x].textContent=t});
+    k[1].classList.toggle('low',r.g===5);k[3].dataset.g=glab(c,r).k}
   const c2=([a,b])=>`<td>${a?`<b>${a}</b><small>ស្រី ${b}</small>`:'<span>·</span>'}</td>`;
-  $('a-sum').innerHTML=!A.L.length?'':[['ចំនួនសិស្ស',A.all],['ជាប់មធ្យមភាគ',A.pass],['ធ្លាក់មធ្យមភាគ',A.fail],['បោះបង់',A.quit],...A.lv.map(l=>[l[0],l[3]])].map(([t,[a,b]])=>`<div><span>${t}</span><b>${a}</b><small>ស្រី ${b}</small></div>`).join('');
-  $('a-stat').innerHTML=!A.L.length?'':`<thead><tr><th class="name">និទ្ទេស</th>${c.subj.map(j=>`<th class="sj"><span>${e(j.n)}</span></th>`).join('')}<th>និទ្ទេសរួម</th></tr></thead><tbody>${LET.map((l,i)=>`<tr><td class="name"><b>${l}</b> ${LAB[i]}</td>${A.sub.map(x=>c2(x[i])).join('')}${c2(A.gr[i])}</tr>`).join('')}</tbody>`;
-  $('a-rule').textContent=`មធ្យមភាគ = ពិន្ទុសរុប ÷ ${c.div} (គិតលើ ${TOP})។ និទ្ទេស៖ ${c.cut.map((t,i)=>LET[i]+' ≥ '+r2(t/100*TOP)).join(', ')}។ ប្រអប់ទទេ មានន័យថាមិនទាន់មានពិន្ទុ។`;
+  $('a-sum').innerHTML=!A.L.length?'':[['ចំនួនសិស្ស',A.all],['ជាប់មធ្យមភាគ',A.pass],['ធ្លាក់មធ្យមភាគ',A.fail],['បោះបង់',A.quit],...A.lv.map((l,i)=>[l[0],l[3],[0,1,4,5][i]])].map(([t,[a,b],k])=>`<div><span${k==null?'':` data-g="${k}"`}>${t}</span><b>${a}</b><small>ស្រី ${b}</small></div>`).join('');
+  $('a-stat').innerHTML=!A.L.length?'':`<thead><tr><th class="name">និទ្ទេស</th>${c.subj.map(j=>`<th class="sj"><span>${e(j.n)}</span></th>`).join('')}<th>និទ្ទេសរួម</th></tr></thead><tbody>${LET.map((l,i)=>`<tr><td class="name"><b data-g="${i}">${l}</b> ${LAB[i]}</td>${A.sub.map(x=>c2(x[i])).join('')}${c2(A.gr[i])}</tr>`).join('')}</tbody>`;
+  $('a-rule').textContent=`មធ្យមភាគ = ពិន្ទុសរុប ÷ ${c.div} (គិតលើ ${TOP})។ និទ្ទេស៖ ${gscale(c).slice(0,-1).map(x=>x.t+' ≥ '+r2(x.m)).join(', ')} ក្រៅពីនោះ ${gscale(c).at(-1).t}។ ប្រអប់ទទេ មានន័យថាមិនទាន់មានពិន្ទុ។`;
 }
 function afind(){const q=$('a-find').value.trim().toLowerCase();for(const t of $('agrid').querySelectorAll('tr[data-s]'))t.hidden=!!q&&!studs.get(t.dataset.s).name.toLowerCase().includes(q)}
 function subjDlg(){
@@ -620,7 +626,7 @@ function sheetA(){
   return{c,p,A,title:atitle(c,p),left:[I.province?(/^(ខេត្ត|រាជធានី)/.test(I.province)?'':'ខេត្ត')+I.province:d,'មន្ទីរអប់រំ យុវជន និងកីឡា',I.school||d],
     sumL:[['ចំនួនសិស្ស'],['សរុប',A.all[0]],['ស្រី',A.all[1]],['ជាប់មធ្យមភាគ'],['សរុប',A.pass[0]],['ស្រី',A.pass[1]],['ធ្លាក់មធ្យមភាគ'],['សរុប',A.fail[0]],['ស្រី',A.fail[1]],['បោះបង់'],['សរុប',A.quit[0]],['ស្រី',A.quit[1]]],
     sumR:[['និទ្ទេសរួម','សរុប','ស្រី'],...LET.map((l,i)=>['និទ្ទេស '+l,...A.gr[i]]),['និទ្ទេសរួម','សរុប','ស្រី'],...A.lv.map(l=>[l[0],...l[3]])],
-    cell:r=>[r.sum==null?'':r2(r.sum),r.avg==null?'':r.avg.toFixed(2),r.k??'',r.quit?'បោះបង់':r.g<0?'':LET[r.g]]};
+    cell:r=>[r.sum==null?'':r2(r.sum),r.avg==null?'':r.avg.toFixed(2),r.k??'',glab(c,r,'').t]};
 }
 async function allPdf(){
   const{c,A,title,left,sumL,sumR,cell}=sheetA(),W=297,H=420,M=9,{g,q,T,text,rect,blank,push,done}=await kit(W,H),J=c.subj,N=J.length;
@@ -637,7 +643,7 @@ async function allPdf(){
     if(!p){left.forEach((t,i)=>text(t,M,y+8+i*7.5,90,7.5,{s:3.7,f:T}));text('ព្រះរាជាណាចក្រកម្ពុជា',W-M-85,y,85,7.5,{s:4.1,f:T});text('ជាតិ សាសនា ព្រះមហាក្សត្រ',W-M-85,y+7.5,85,7.5,{s:3.9,f:T});text(title,M+70,y+19,W-2*M-140,11,{s:5.6,f:T,col:'#005a7d'});text(`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា ${c.year}`,M,y+33,W-2*M,8,{s:3.9,f:T});y+=top}
     if(S[p]||!p)y=head(y);
     for(let i=0;i<S[p];i++,r++,y+=rh){const o=A.L[r],bg=r%2?'#eef7fb':'#fff',s=4.1,v=[r+1,pval(o.s,'sid'),pval(o.s,'ln'),pval(o.s,'fn'),o.s.sex,...o.v.map(x=>x??''),...cell(o)];
-      v.forEach((t,j)=>{if(j!==3)rect(cx[j],y,cw[j]+(j===2?cw[3]:0),rh,bg);text(t,cx[j],y,cw[j],rh,{s,al:j===2||j===3?'left':'center',b:j>=z,col:j===z?'#b3142a':j===z+3&&(o.g===5||o.quit)?'#b3142a':j>z?'#0b4aa8':'#10222c'})})}
+      v.forEach((t,j)=>{if(j!==3)rect(cx[j],y,cw[j]+(j===2?cw[3]:0),rh,bg);text(t,cx[j],y,cw[j],rh,{s,al:j===2||j===3?'left':'center',b:j>=z,col:j===z?'#b3142a':j===z+3?GC[glab(c,o).k]||'#10222c':j>z?'#0b4aa8':'#10222c'})})}
     if(p===S.length-1){y+=5;const B='#d9edf5',o={s:3.5},b={s:3.5,b:true};
       sumL.forEach((t,i)=>{const Y=y+i*sr;if(t.length===1){rect(cx[0],Y,cx[2]-cx[0],sr,B);text(t[0],cx[0],Y,cx[2]-cx[0],sr,b)}else{rect(cx[0],Y,cw[0],sr);text(t[0],cx[0],Y,cw[0],sr,o);rect(cx[1],Y,cw[1],sr);text(t[1],cx[1],Y,cw[1],sr,b)}});
       [...LET,'សរុប'].forEach((l,i)=>{const Y=y+i*2*sr;rect(cx[2],Y,cx[4]-cx[2],2*sr,i%2?'#fff':'#f3f9fc');text(i<6?`សិស្សទទួលបាននិទ្ទេស ${l}`:'សរុប',cx[2],Y,cx[4]-cx[2],2*sr,b);['សរុប','ស្រី'].forEach((t,k)=>{rect(cx[4],Y+k*sr,cw[4],sr);text(t,cx[4],Y+k*sr,cw[4],sr,o);J.forEach((_,x)=>{const n=i<6?A.sub[x][i][k]:A.sub[x].reduce((a,v)=>a+v[k],0);rect(cx[5+x],Y+k*sr,cw[5+x],sr,i===6?B:undefined);text(n,cx[5+x],Y+k*sr,cw[5+x],sr,i===6?b:o)})})});
@@ -655,11 +661,12 @@ async function allXlsx(){
   const ra=Math.max(z-3,6);put1(1,ra,n,'ព្រះរាជាណាចក្រកម្ពុជា',MU(12));put1(2,ra,n,'ជាតិ សាសនា ព្រះមហាក្សត្រ',MU(12));left.forEach((t,i)=>put1(i+2,1,5,t,MU(11)));put1(5,1,n,title,MU(16));put1(6,1,n,`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា ${c.year}`,MU(12));
   for(let i=1;i<7;i++)w.getRow(i).height=i===5?36:26;
   w.mergeCells(7,3,7,4);['ល.រ','អត្តលេខ','គោត្តនាម និង នាម',null,'ភេទ',...J.map(j=>j.n),'ពិន្ទុសរុប','មធ្យមភាគ','ចំណាត់ថ្នាក់','និទ្ទេស'].forEach((t,i)=>{const q=w.getCell(7,i+1);if(t)q.value=t;Object.assign(q,{font:F({bold:true,color:{argb:'FFFFFFFF'}}),border:box,fill:fill('FF0078A4'),alignment:{...mid,textRotation:i>4?90:0}})});w.getRow(7).height=92;
-  const dv=w.getCell(7,n+3);w.getCell(7,n+2).value='មេគុណ';dv.value=c.div;const D=`$${lt(n+3)}$7`,a=8,b=7+A.L.length,lo=c.cut.map(t=>r2(t/100*TOP)),R=j=>`$${lt(j)}$${a}:$${lt(j)}$${b}`;
+  const dv=w.getCell(7,n+3);w.getCell(7,n+2).value='មេគុណ';dv.value=c.div;const D=`$${lt(n+3)}$7`,a=8,b=7+A.L.length,GS=gscale(c),R=j=>`$${lt(j)}$${a}:$${lt(j)}$${b}`;
   A.L.forEach((o,i)=>{const r=a+i,V=lt(z),Wc=lt(z+1),from=`${lt(6)}${r}:${lt(5+N)}${r}`;w.getRow(r).height=20;const sid=pval(o.s,'sid');
-    const g=lo.reduceRight((x,t,k)=>`IF(${Wc}${r}>=${t},"${LET[k]}",${x})`,`IF(${Wc}${r}>0,"F","បោះបង់")`);
-    [i+1,/^\d{1,9}$/.test(sid)?+sid:sid||null,pval(o.s,'ln'),pval(o.s,'fn'),o.s.sex,...o.v.map(x=>x??null),{formula:`IF(COUNT(${from})=0,"",SUM(${from}))`,result:o.sum==null?'':r2(o.sum)},{formula:`IF(${V}${r}="","",ROUND(${V}${r}/${D},2))`,result:o.avg??''},{formula:`IF(OR(${Wc}${r}="",${Wc}${r}=0),"",RANK(${Wc}${r},${R(z+1)}))`,result:o.k??''},{formula:`IF(${Wc}${r}="","",${g})`,result:o.avg==null?'':o.avg>0?LET[gp(c,o.avg/TOP*100)]:'បោះបង់'}]
+    const g=GS.slice(0,-1).reduceRight((x,t)=>`IF(${Wc}${r}>=${r2(t.m)},"${t.t}",${x})`,`IF(${Wc}${r}>0,"${GS.at(-1).t}","បោះបង់")`);
+    [i+1,/^\d{1,9}$/.test(sid)?+sid:sid||null,pval(o.s,'ln'),pval(o.s,'fn'),o.s.sex,...o.v.map(x=>x??null),{formula:`IF(COUNT(${from})=0,"",SUM(${from}))`,result:o.sum==null?'':r2(o.sum)},{formula:`IF(${V}${r}="","",ROUND(${V}${r}/${D},2))`,result:o.avg??''},{formula:`IF(OR(${Wc}${r}="",${Wc}${r}=0),"",RANK(${Wc}${r},${R(z+1)}))`,result:o.k??''},{formula:`IF(${Wc}${r}="","",${g})`,result:o.avg==null?'':o.avg>0?gof(c,o.avg).t:'បោះបង់'}]
     .forEach((v,j)=>{const q=w.getCell(r,j+1);Object.assign(q,{value:v,font:F(j>=5+N?{bold:true,color:{argb:j===5+N?'FFB3142A':'FF0B4AA8'}}:{}),alignment:{horizontal:j===2||j===3?'left':'center',vertical:'middle',shrinkToFit:true},border:{top:t0,bottom:t0,...(j===3?{}:{left:t0}),...(j===2?{}:{right:t0})}});if(j===1)q.numFmt='0000';if(j===6+N)q.numFmt='0.00';if(i%2)q.fill=fill('FFEEF7FB')})});
+  w.addConditionalFormatting({ref:`${lt(n)}${a}:${lt(n)}${b}`,rules:[...GS,{t:'បោះបង់',k:6}].map((x,i)=>({type:'cellIs',operator:'equal',priority:i+1,formulae:[`"${x.t}"`],style:{font:{bold:true,color:{argb:'FF'+GC[x.k].slice(1).toUpperCase()}}}}))}); // ពណ៌ប្ដូរតាមរូបមន្ត
   const s=b+2,C1=(r,j,v,o={})=>Object.assign(w.getCell(r,j),{value:v,font:F({size:10,bold:!!o.b}),border:box,alignment:mid,...(o.h?{fill:fill('FFD9EDF5')}:{})}),M1=(r1,j1,r2_,j2)=>{w.mergeCells(r1,j1,r2_,j2);for(let r=r1;r<=r2_;r++)for(let j=j1;j<=j2;j++)w.getCell(r,j).border=box};
   sumL.forEach((t,i)=>{const r=s+i;if(t.length===1){C1(r,1,t[0],{b:1,h:1});M1(r,1,r,2)}else{C1(r,1,t[0]);C1(r,2,t[1],{b:1})}});
   const sx=R(5);[...LET,0].forEach((l,i)=>{const r=s+i*2;C1(r,3,l?`សិស្សទទួលបាននិទ្ទេស ${l}`:'សរុប',{b:1});M1(r,3,r+1,4);['សរុប','ស្រី'].forEach((t,k)=>{C1(r+k,5,t);J.forEach((j,x)=>{const Q=R(6+x),L1=lt(6+x),hi=i?`,${Q},"<${r2(c.cut[i-1]/100*j.max)}"`:'',low=i<5?r2(c.cut[i]/100*j.max):0;
@@ -895,7 +902,7 @@ $('paper').onkeydown=v=>{const i=v.target;if(i.dataset.ed&&(v.key==='Enter'||v.k
 $('p-find').oninput=pfind;$('p-in').onclick=()=>$('p-file').click();$('p-file').onchange=()=>{const f=$('p-file').files[0];$('p-file').value='';pickFile(f)};$('p-gs').onclick=()=>gsheet();$('p-x').onclick=()=>save('xlsx',xlsx,$('p-x'));$('p-pdf').onclick=()=>save('pdf',pdf,$('p-pdf'));
 $('p-tab').onclick=v=>{const b=v.target.closest('[data-prof]');if(b)profDlg(b.dataset.prof)};
 $('undo').onclick=$('a-undo').onclick=()=>{undo.pop()?.();render()};
-$('a-per').onclick=v=>{const p=v.target.closest('[data-p]')?.dataset.p;if(p){ap=p;ls('ap',p);undo=[];render()}};$('a-find').oninput=afind;$('a-set').onclick=subjDlg;$('a-in').onclick=()=>$('a-file').click();$('a-gs').onclick=()=>gsheet(scoreReview,'ឈ្មោះ និងពិន្ទុសិស្ស');$('a-file').onchange=()=>{const f=$('a-file').files[0];$('a-file').value='';scoreFile(f)};
+$('a-per').onclick=v=>{const p=v.target.closest('[data-p]')?.dataset.p;if(p){ap=p;ls('ap',p);undo=[];render()}};$('a-gk').onclick=v=>{const k=v.target.closest('button')?.dataset.k;if(k){gk=k;ls('gk',k);render()}};$('a-find').oninput=afind;$('a-set').onclick=subjDlg;$('a-in').onclick=()=>$('a-file').click();$('a-gs').onclick=()=>gsheet(scoreReview,'ឈ្មោះ និងពិន្ទុសិស្ស');$('a-file').onchange=()=>{const f=$('a-file').files[0];$('a-file').value='';scoreFile(f)};
 const aname=()=>{const c=C();return atitle(c,aper(c).find(p=>p.id===ap))};$('a-x').onclick=()=>save('xlsx',allXlsx,$('a-x'),aname());$('a-pdf').onclick=()=>save('pdf',allPdf,$('a-pdf'),aname());
 $('copy').onclick=()=>clip(rows().map(r=>r.join('\t')).join('\n'));
 $('csv').onclick=async()=>{const c=C(),n=periods(c).find(p=>p[0]===per)[1];
