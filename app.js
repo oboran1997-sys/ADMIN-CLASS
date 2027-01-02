@@ -211,12 +211,12 @@ function prof(c){
   if(s===psig)return;psig=s;
   if(!L.length){$('p-tab').innerHTML=`<tbody><tr><td style="padding:40px 14px;white-space:normal">${loadedStuds?'មិនទាន់មានសិស្សទេ។ ចុច «ទាញពី Excel» ឬ «ទាញពី Google Sheet»។':'កំពុងបើកបញ្ជីសិស្ស…'}</td></tr></tbody>`;return}
   const G=groups();
-  let h1='<th rowspan="2" class="no">ល.រ</th><th rowspan="2" class="name">ឈ្មោះសិស្ស</th>',h2='';
-  for(const g of G){const k=g.c[0][0];if(g.c.length===1)h1+=`<th rowspan="2">${g.n}</th>`;
+  let h1='<th rowspan="2" class="no">ល.រ</th><th rowspan="2">អត្តលេខ</th><th rowspan="2" class="name">គោត្តនាម - នាម</th>',h2='';
+  for(const g of G){const k=g.c[0][0];if(k==='sid')continue;if(g.c.length===1)h1+=`<th rowspan="2">${g.n}</th>`;
     else if(k==='ln'){h1+='<th colspan="2">អក្សរឡាតាំង</th>';h2+='<th>គោត្តនាម</th><th>នាម</th>'}
     else{h1+=`<th colspan="${g.c.length}">${g.n}</th>`;h2+=g.c.map(x=>`<th>${x[2]&&!LONG[x[0]]?x[2]:LONG[x[0]]}</th>`).join('')}}
-  const K=PC.map(x=>x[0]).filter(k=>k!=='ln'&&k!=='fn');
-  $('p-tab').innerHTML=`<thead><tr>${h1}</tr><tr>${h2}</tr></thead><tbody>${L.map((x,i)=>`<tr data-s="${e(x.id)}"><td class="no">${i+1}</td><td class="name"><button data-prof="${e(x.id)}">${e(x.name)}</button></td>${K.map(k=>`<td>${e(pshow(x,k))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const K=PC.map(x=>x[0]).filter(k=>!['sid','ln','fn'].includes(k));
+  $('p-tab').innerHTML=`<thead><tr>${h1}</tr><tr>${h2}</tr></thead><tbody>${L.map((x,i)=>`<tr data-s="${e(x.id)}"><td class="no">${i+1}</td><td>${e(pshow(x,'sid'))}</td><td class="name"><button data-prof="${e(x.id)}"><span>${e(pval(x,'ln'))}</span> <span>${e(pval(x,'fn'))}</span></button></td>${K.map(k=>`<td>${e(pshow(x,k))}</td>`).join('')}</tr>`).join('')}</tbody>`;
   pfind();
 }
 function pfind(){const q=$('p-find').value.trim().toLowerCase();for(const tr of $('p-tab').querySelectorAll('tr[data-s]'))tr.hidden=!!q&&!tr.textContent.toLowerCase().includes(q)}

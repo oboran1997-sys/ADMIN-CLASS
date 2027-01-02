@@ -202,8 +202,8 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 #p-tab th{background:var(--side);color:var(--st);vertical-align:middle;border-right:1px solid var(--sl);border-bottom-color:var(--sl);position:sticky;top:0;z-index:2;height:42px}
 #p-tab tr+tr th{top:42px}#p-tab td{font-size:15px;height:46px;border-color:color-mix(in srgb,var(--nm) 28%,transparent)}
 #p-tab .name{background:var(--nb);border-right:3px solid var(--gl)}#p-tab th.name{background:var(--side);z-index:3}#p-tab tbody tr:hover td{background:color-mix(in srgb,#c9a84c 22%,var(--nb))}
-#p-tab .name button{font-weight:600;color:var(--nt)}
-@media(max-width:600px){.acts button{flex:1 1 40%;padding-inline:8px}}
+#p-tab .name{width:230px;min-width:230px;max-width:none}#p-tab .name button{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:center;font-weight:600;color:var(--nt)}#p-tab th.name{text-align:center}
+@media(max-width:600px){#p-tab .name{width:190px;min-width:190px}#p-tab .name button{grid-template-columns:62px minmax(0,1fr)}.acts button{flex:1 1 40%;padding-inline:8px}}
 
 .sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);padding-block:10px 26px}
 .big{font-size:clamp(44px,7vw,76px);font-weight:700;line-height:1.1;color:var(--blue)}
