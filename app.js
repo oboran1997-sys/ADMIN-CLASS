@@ -52,7 +52,7 @@ const blank=()=>({subj:SUBJ.map(j=>({...j})),div:DIV,name:'',subject:'គណិ�
 let db=null,classes=new Map(),studs=new Map(),cid=null,view='in',sem=1,per=null,sort='no',off=null,ready=false,loadedStuds=false,undo=[],sig='',failed=false,dl=null,form=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('gb-'+k);localStorage.setItem('gb-'+k,v)}catch{return null}};
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem('gb-'+k);sessionStorage.setItem('gb-'+k,v)}catch{return null}}; // បើកថ្មី ចាប់ពីទំព័រដើម
-cid=ls('cid');view=ss('view');view=view==='prof'?'docs':['info','docs','in','at','all','rk','hb','out'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
+cid=ls('cid');view=ss('view');view=view==='prof'?'docs':['info','docs','in','at','all','rk','rc','hb','out'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
 const C=()=>classes.get(cid);
 
 /* ---------- រក្សាទុក៖ មួយឯកសារ មួយការសរសេរម្ដង ---------- */
@@ -119,8 +119,8 @@ function render(){
   $('demo').hidden=!c.sample;
   for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   for(const b of $('sems').children)b.setAttribute('aria-pressed',+b.dataset.s===sem);
-  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-docs').hidden=view!=='docs';$('v-all').hidden=view!=='all';$('v-rk').hidden=view!=='rk';$('v-hb').hidden=view!=='hb';$('v-at').hidden=view!=='at';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='docs'||view==='all'||view==='rk'||view==='hb'||view==='at');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=$('a-undo').disabled=$('t-undo').disabled=!undo.length;
-  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='docs'?docs(c):view==='all'?allv(c):view==='rk'?rankv(c):view==='hb'?honorv(c):view==='at'?AT.draw(c):out(c);
+  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-docs').hidden=view!=='docs';$('v-all').hidden=view!=='all';$('v-rk').hidden=view!=='rk';$('v-hb').hidden=view!=='hb';$('v-at').hidden=view!=='at';$('v-rc').hidden=view!=='rc';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='docs'||view==='all'||view==='rk'||view==='hb'||view==='at'||view==='rc');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=$('a-undo').disabled=$('t-undo').disabled=!undo.length;
+  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='docs'?docs(c):view==='all'?allv(c):view==='rk'?rankv(c):view==='hb'?honorv(c):view==='at'?AT.draw(c):view==='rc'?RC.draw(c):out(c);
 }
 const order=()=>[...classes.values()].sort((a,b)=>(a.t||0)-(b.t||0));
 const cols=c=>[...c['s'+sem].map(m=>[m.id,'ខែ'+m.n]),['x'+sem,'ប្រឡងឆមាស']];
@@ -404,7 +404,7 @@ async function kit(W,H){
   const rect=(x,y,w,h,fill)=>{if(fill){g.fillStyle=fill;g.fillRect(x*q,y*q,w*q,h*q)}g.strokeStyle='#7f9ba8';g.lineWidth=.18*q;g.strokeRect(x*q,y*q,w*q,h*q)};
   const blank=()=>{g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height)};
   const tick=(x,y,w,h)=>{const u=Math.min(w,h)*.32,X=x+w/2,Y=y+h/2;g.strokeStyle='#0b6b2e';g.lineWidth=.5*q;g.beginPath();g.moveTo((X-u)*q,Y*q);g.lineTo((X-u*.25)*q,(Y+u*.7)*q);g.lineTo((X+u)*q,(Y-u*.8)*q);g.stroke()};
-  const push=async()=>{pages.push(new Uint8Array(await(await new Promise(r=>cv.toBlob(r,'image/jpeg',.93))).arrayBuffer()))};
+  const push=async(Q=.93)=>{pages.push(new Uint8Array(await(await new Promise(r=>cv.toBlob(r,'image/jpeg',Q))).arrayBuffer()))};
   const done=()=>{
   const E=new TextEncoder(),out=[],off=[];let len=0;const add=x=>{const u=typeof x==='string'?E.encode(x):x;out.push(u);len+=u.length},obj=(n,x)=>{off[n]=len;add(n+' 0 obj\n'+x)};
   const pw=(W/25.4*72).toFixed(2),ph=(H/25.4*72).toFixed(2),N=pages.length;
@@ -1131,13 +1131,13 @@ $('d-tabs').innerHTML=DOCS.map(d=>`<button data-d="${d[0]}">${d[1]}</button>`).j
 $('d-tabs').onclick=v=>{const x=v.target.dataset.d;if(x){document.activeElement.blur?.();dk=x;ls('doc',x);dsig='';render()}};
 $('d-date').onchange=()=>{const c=C(),t=dayText($('d-date').value,c.info.commune),dates={...c.dates};if(t)dates.doc=t;else delete dates.doc;saveC({...c,dates});render()};
 $('d-x').onclick=()=>save('xlsx',docXlsx,$('d-x'),doc_(dk).name);$('d-pdf').onclick=()=>save('pdf',docPdf,$('d-pdf'),doc_(dk).name);
-$('h-need').querySelector('button').onclick=$('k-need').querySelector('button').onclick=$('v-docs').querySelector('[data-goinfo]').onclick=()=>open_('info');
+$('h-need').querySelector('button').onclick=$('r-need').querySelector('button').onclick=$('k-need').querySelector('button').onclick=$('v-docs').querySelector('[data-goinfo]').onclick=()=>open_('info');
 $('paper').onclick=paperClick;$('paper').onchange=v=>{const i=v.target;if(i.dataset.ed)setP(i.dataset.s,{[i.dataset.ed]:i.value.trim()})};
 $('paper').onkeydown=v=>{const i=v.target;if(i.dataset.ed&&(v.key==='Enter'||v.key==='ArrowDown'||v.key==='ArrowUp')){v.preventDefault();const A=[...$('paper').querySelectorAll(`[data-ed="${i.dataset.ed}"]`)];A[A.indexOf(i)+(v.key==='ArrowUp'?-1:1)]?.focus()}};
 $('p-find').oninput=pfind;$('p-in').onclick=()=>$('p-file').click();$('p-file').onchange=()=>{const f=$('p-file').files[0];$('p-file').value='';pickFile(f)};$('p-gs').onclick=()=>gsheet();$('p-x').onclick=()=>save('xlsx',xlsx,$('p-x'));$('p-pdf').onclick=()=>save('pdf',pdf,$('p-pdf'));
 $('p-tab').onclick=v=>{const b=v.target.closest('[data-prof]');if(b)profDlg(b.dataset.prof)};
 $('undo').onclick=$('a-undo').onclick=$('t-undo').onclick=()=>{undo.pop()?.();render()};
-$('a-per').onclick=$('k-per').onclick=$('h-per').onclick=v=>{const p=v.target.closest('[data-p]')?.dataset.p;if(p){ap=p;ls('ap',p);undo=[];render()}};$('a-find').oninput=afind;$('a-set').onclick=subjDlg;$('a-in').onclick=()=>$('a-file').click();$('a-gs').onclick=()=>gsheet(scoreReview,'ឈ្មោះ និងពិន្ទុសិស្ស');$('a-file').onchange=()=>{const f=$('a-file').files[0];$('a-file').value='';scoreFile(f)};
+$('a-per').onclick=$('k-per').onclick=$('r-per').onclick=$('h-per').onclick=v=>{const p=v.target.closest('[data-p]')?.dataset.p;if(p){ap=p;ls('ap',p);undo=[];render()}};$('a-find').oninput=afind;$('a-set').onclick=subjDlg;$('a-in').onclick=()=>$('a-file').click();$('a-gs').onclick=()=>gsheet(scoreReview,'ឈ្មោះ និងពិន្ទុសិស្ស');$('a-file').onchange=()=>{const f=$('a-file').files[0];$('a-file').value='';scoreFile(f)};
 const aname=()=>{const c=C();return atitle(c,aper(c).find(p=>p.id===ap))};$('a-x').onclick=()=>save('xlsx',allXlsx,$('a-x'),aname());$('a-pdf').onclick=()=>save('pdf',allPdf,$('a-pdf'),aname());
 const hname=()=>{const d=honorDoc();return`តារាងកិត្តិយស${d.when}`};
 $('h-pick').innerHTML=HD.map((d,i)=>`<button data-h="${i}"><canvas width="${d[1]>d[2]?180:127}" height="${d[1]>d[2]?127:180}" aria-hidden="true"></canvas><span>${i+1}. ${d[0]}</span></button>`).join('');
@@ -1181,7 +1181,9 @@ function demo(){
 }
 
 /* ---------- សម្រង់អវត្តមាន (attend.js) ---------- */
-const AT=window.attendance({$,e,C,put,over,cp,toast,remember,saveC,save,excel,kit,pval,leadPdf,leadXlsx,studs:()=>studs,db:()=>db,loaded:()=>loadedStuds,active:()=>view==='at'&&!!C(),pending:()=>[...flying,...Q]});
+const AT=window.attendance({$,e,C,put,over,cp,toast,remember,saveC,save,excel,kit,pval,leadPdf,leadXlsx,studs:()=>studs,db:()=>db,loaded:()=>loadedStuds,active:()=>view==='at'&&!!C(),changed:()=>{if(view==='rc'&&C())RC.draw(C())},pending:()=>[...flying,...Q]});
+/* ---------- ព្រឹត្តិបត្រពិន្ទុ (report.js) ---------- */
+const RC=window.reportCard({$,e,C,ls,toast,save,excel,kit,pval,leadPdf,leadXlsx,calc,aper,gscale,gof,GC,chips,needs,r2,studs:()=>studs,loaded:()=>loadedStuds,tally:AT.tally,ap:v=>{if(v!==undefined)ap=v;return ap}});
 
 /* ---------- ចាប់ផ្ដើម ---------- */
 const hot=window.claude?.hot;

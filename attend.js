@@ -20,8 +20,8 @@ function open(id){
     const m=new Map();known=new Set();
     for(const d of q.docs){known.add(d.id);const x=A.over(path(d.id),d.data());if(x)m.set(d.id,x)}
     for(const[p,o]of A.pending())if(o.op!=='delete'&&p.startsWith(path(''))){const k=p.slice(path('').length);if(!m.has(k)){const x=A.over(p,null);if(x)m.set(k,x)}known.add(k)}
-    att=m;loaded=true;err='';if(A.active())draw(C());
-  },x=>{err=x?.missing?'Supabase មិនទាន់មានតារាង attendance។ សូមរត់ schema_extra.sql ក្នុង SQL Editor សិន។':'បើកទិន្នន័យអវត្តមានមិនបាន។ សូមបើកទំព័រឡើងវិញ។';if(A.active())draw(C())});
+    att=m;loaded=true;err='';if(A.active())draw(C());A.changed();
+  },x=>{err=x?.missing?'Supabase មិនទាន់មានតារាង attendance។ សូមរត់ schema_extra.sql ក្នុង SQL Editor សិន។':'បើកទិន្នន័យអវត្តមានមិនបាន។ សូមបើកទំព័រឡើងវិញ។';if(A.active())draw(C());A.changed()});
 }
 function write(k,ch,c=cid){ // ch: {sid:{day:value}}
   const o={...att.get(k)};for(const s in ch)o[s]={...o[s],...ch[s]};
@@ -52,6 +52,15 @@ function toggle(d){
 // លុបសិស្ស រួចយកមកវិញ៖ អវត្តមានត្រូវត្រឡប់មកវិញដែរ
 const keep=s=>[...att].filter(([,o])=>o[s]).map(([k,o])=>[k,Object.fromEntries(Object.entries(o[s]).filter(x=>x[1]))]);
 const back=(s,l,c)=>{for(const[k,o]of l)if(c===cid)write(k,{[s]:o});else put(path(k,c),'update',{[s]:o})};
+
+// ចំនួនអវត្តមានរបស់សិស្សម្នាក់ តាមឈ្មោះខែ ក្នុងឆ្នាំសិក្សារបស់ថ្នាក់ (សម្រាប់ព្រឹត្តិបត្រពិន្ទុ)
+function tally(s,names){
+  if(!loaded||err)return null;
+  const m0=/[០-៩\d]{4}/.exec(C().year||''),a=m0?+m0[0].replace(/[០-៩]/g,d=>d.charCodeAt(0)-0x17E0):(t0.getMonth()>=9?t0.getFullYear():t0.getFullYear()-1);let p=0,u=0;
+  for(const n of names){const i=MN.indexOf(n.replace(/^ខែ/,'').trim());if(i<0)continue;const x=count(i>=9?a:a+1,i+1,s);p+=x[0];u+=x[1]}
+  return[p,u];
+}
+tally.state=()=>err?'error':loaded?'ok':'wait';
 
 /* ---------- តួលេខ តាមរូបមន្តក្នុង Excel ---------- */
 function total(){
@@ -184,5 +193,5 @@ $('tgrid').onkeydown=v=>{const q=v.target.closest('td[data-d]');if(!q||v.ctrlKey
   else if(k==='ច'||k==='c')setMark(s,d,'ច');else if(k==='អ'||k==='a')setMark(s,d,'អ');
   else if(k==='Backspace'||k==='Delete'){v.preventDefault();setMark(s,d,'')}};
 $('t-x').onclick=()=>A.save('xlsx',xlsx,$('t-x'),title());$('t-pdf').onclick=()=>A.save('pdf',pdf,$('t-pdf'),title());
-return{open,draw,keep,back};
+return{open,draw,keep,back,tally};
 };
