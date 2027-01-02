@@ -216,3 +216,13 @@ drop policy if exists "own teacher" on public.teachers;
 create policy "own teacher" on public.teachers for all to authenticated
   using (owner = (select auth.uid()) and exists (select 1 from public.members m where m.user_id = owner and m.active and m.role <> 'student'))
   with check (owner = (select auth.uid()) and exists (select 1 from public.members m where m.user_id = owner and m.active and m.role <> 'student'));
+
+-- តំណកំណត់ពាក្យសម្ងាត់៖ តែ Edge Function accounts ប៉ុណ្ណោះដែលអាន ឬសរសេរបាន
+create table if not exists public.account_invites (
+  user_id    uuid primary key references public.members(user_id) on delete cascade,
+  token_hash text not null unique,
+  expires_at timestamptz not null
+);
+alter table public.account_invites enable row level security;
+revoke all on public.account_invites from anon, authenticated;
+grant select, insert, update, delete on public.account_invites to service_role;

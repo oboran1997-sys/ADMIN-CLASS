@@ -9,7 +9,7 @@ const TABS = [
   ['stu', 'សិស្ស', 'មើលបានតែលទ្ធផលរបស់ខ្លួន ក្នុងខែដែលគ្រូបានផ្សាយ។ កែអ្វីមិនបានទេ។', 'M2 9l10-5 10 5-10 5zM6 11.500V16c3 3 9 3 12 0v-4.500M22 9v6']
 ];
 const ROLE = { admin: 'Admin', teacher: 'គ្រូ', student: 'សិស្ស' };
-const ERR = { denied: 'អ្នកគ្មានសិទ្ធិធ្វើការនេះទេ។', login: 'ឈ្មោះគណនីត្រូវជាអ៊ីមែល ឬអក្សរឡាតាំង និងលេខ យ៉ាងតិច ៣ តួ។', taken: 'ឈ្មោះគណនីនេះមានគេប្រើហើយ។', has: 'សិស្សនេះមានគណនីរួចហើយ។', name: 'សូមបំពេញឈ្មោះ។', self: 'ធ្វើលើគណនីខ្លួនឯងមិនបានទេ។', missing: 'រកគណនីនេះមិនឃើញ។', last_admin: 'ត្រូវមាន Admin ដែលបើកប្រើយ៉ាងតិចម្នាក់។' };
+const ERR = { denied: 'អ្នកគ្មានសិទ្ធិធ្វើការនេះទេ។', login: 'អ៊ីមែលមិនត្រឹមត្រូវ។', taken: 'អ៊ីមែលនេះមានគណនីរួចហើយ។', has: 'សិស្សនេះមានគណនីរួចហើយ។', name: 'សូមបំពេញឈ្មោះ។', self: 'ធ្វើលើគណនីខ្លួនឯងមិនបានទេ។', missing: 'រកគណនីនេះមិនឃើញ។', last_admin: 'ត្រូវមាន Admin ដែលបើកប្រើយ៉ាងតិចម្នាក់។' };
 const msg = x => ERR[x] || 'មិនបានសម្រេចទេ។ សូមពិនិត្យអ៊ីនធឺណិត រួចព្យាយាមម្ដងទៀត។';
 const day = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 
@@ -42,9 +42,9 @@ window.rolesPanel = A => {
     if (forC !== c.id && state !== 'load') { if (state !== 'ok') state = 'wait'; R = []; forC = c.id; load(); }
     paint();
   }
-  const badge = m => !m.active ? '<i class="bd off">បានបិទ</i>' : m.must_change ? '<i class="bd new">មិនទាន់ប្ដូរពាក្យសម្ងាត់</i>' : '<i class="bd">កំពុងប្រើ</i>';
+  const badge = m => !m.active ? '<i class="bd off">បានបិទ</i>' : m.must_change ? '<i class="bd new">មិនទាន់កំណត់ពាក្យសម្ងាត់</i>' : '<i class="bd">កំពុងប្រើ</i>';
   const btns = m => m.user_id === GB().me.id ? `<button data-a="name" data-u="${m.user_id}">ប្ដូរឈ្មោះ</button>`
-    : `${adm() ? `<button data-a="name" data-u="${m.user_id}">ប្ដូរឈ្មោះ</button>` : ''}<button data-a="reset" data-u="${m.user_id}">ពាក្យសម្ងាត់ថ្មី</button>${adm() ? `<button data-a="onoff" data-u="${m.user_id}">${m.active ? 'បិទ' : 'បើកវិញ'}</button>` : ''}<button data-a="del" data-u="${m.user_id}">លុប</button>`;
+    : `${adm() ? `<button data-a="name" data-u="${m.user_id}">ប្ដូរឈ្មោះ</button>` : ''}<button data-a="reset" data-u="${m.user_id}">តំណថ្មី</button>${adm() ? `<button data-a="onoff" data-u="${m.user_id}">${m.active ? 'បិទ' : 'បើកវិញ'}</button>` : ''}<button data-a="del" data-u="${m.user_id}">លុប</button>`;
   const duty = id => S.filter(s => s.user_id === id).map(s => { const c = A.classes().get(s.class_id); return c ? c.name + ' ' + (s.subject ? c.subj.find(j => j.id === s.subject)?.n || '(មុខវិជ្ជាបានដក)' : 'គ្រូបន្ទុក') : ''; }).filter(Boolean).join(', ');
   const people = (L, none) => L.length ? `<ul class="ul">${L.map(m => `<li><div><b>${e(m.name)}</b> ${badge(m)}<small>${e(m.login)}${m.user_id === GB().me.id ? ' (គណនីរបស់អ្នក)' : ''}${m.role === 'teacher' ? '<br>' + (e(duty(m.user_id)) || 'មិនទាន់ចាត់តាំង') : ''}</small></div><div class="bt">${btns(m)}</div></li>`).join('')}</ul>` : `<p class="note">${none}</p>`;
   const pickT = (c, s, label) => { const on = S.find(x => x.class_id === c && x.subject === s)?.user_id || ''; return `<select data-c="${e(c)}" data-s="${e(s)}" aria-label="${e(label)}"${busy ? ' disabled' : ''}><option value="">មិនទាន់កំណត់</option>${teachers().map(t => `<option value="${t.user_id}"${t.user_id === on ? ' selected' : ''}>${e(t.name)}${t.active ? '' : ' (បានបិទ)'}</option>`).join('')}</select>`; };
@@ -91,16 +91,19 @@ window.rolesPanel = A => {
 
   /* ---------- គណនី ---------- */
   const LOGIN = () => location.origin.startsWith('http') ? location.origin + location.pathname : '';
-  function creds(L, bad) {
-    open(`<h2 id="dh">គណនីបានបង្កើត</h2><p class="warnb">ពាក្យសម្ងាត់ខាងក្រោមបង្ហាញតែម្ដងគត់។ សូមទាញយក ឬចម្លងទុក មុនបិទ។</p>${bad.length ? `<p class="err" role="alert">មិនបាន ${bad.length}៖ ${bad.slice(0, 5).map(b => e(b.name + ' (' + msg(b.error).replace('។', '') + ')')).join(', ')}</p>` : ''}
-      <div class="scroll" style="max-height:46vh"><table class="cr"><thead><tr><th>ឈ្មោះ</th><th>ឈ្មោះគណនី</th><th>ពាក្យសម្ងាត់បណ្ដោះអាសន្ន</th></tr></thead><tbody>${L.map(a => `<tr><td>${e(a.name)}</td><td>${e(a.login)}</td><td><code>${e(a.password)}</code></td></tr>`).join('')}</tbody></table></div>
-      <p class="note">អ្នកប្រើត្រូវប្ដូរពាក្យសម្ងាត់ថ្មី ពេលចូលលើកដំបូង។</p><div class="row end"><button id="u-cp">ចម្លង</button><button id="u-xl">ទាញយក Excel</button><button class="main" data-x>បិទ</button></div>`);
-    const H = ['ឈ្មោះ', 'ឈ្មោះគណនី', 'ពាក្យសម្ងាត់បណ្ដោះអាសន្ន'], V = L.map(a => [a.name, a.login, a.password]);
-    $('u-cp').onclick = async v => { const b = v.target; try { await navigator.clipboard.writeText([H, ...V].map(r => r.join('\t')).join('\n')); b.textContent = 'បានចម្លង'; } catch { b.textContent = 'ចម្លងមិនបាន'; } };
+  const link = a => (LOGIN() || location.href.split('#')[0]) + '#setup=' + a.token;
+  const letter = a => `ជម្រាបសួរ ${a.name}\n\nសូមបើកតំណនេះ ដើម្បីកំណត់ពាក្យសម្ងាត់ដោយខ្លួនឯង៖\n${link(a)}\n\nគណនី៖ ${a.login}\nតំណប្រើបានម្ដង ក្នុងរយៈពេល ៧ ថ្ងៃ។ សូមកុំផ្ញើតំណនេះឲ្យអ្នកដទៃ។`;
+  function creds(all, bad) {
+    const L = all.filter(a => a.token), one = L.length === 1 && L[0], copy = async (b, x) => { const o = b.textContent; try { await navigator.clipboard.writeText(x); b.textContent = 'បានចម្លង'; } catch { b.textContent = 'ចម្លងមិនបាន'; } setTimeout(() => b.textContent = o, 1800); };
+    open(`<h2 id="dh">តំណកំណត់ពាក្យសម្ងាត់</h2><p class="warnb">សូមផ្ញើតំណនេះឲ្យម្ចាស់គណនីផ្ទាល់។ តំណបង្ហាញតែម្ដង ប្រើបានម្ដង ក្នុងរយៈពេល ៧ ថ្ងៃ។ អ្នកណាមានតំណ អាចកំណត់ពាក្យសម្ងាត់បាន។</p>${bad.length ? `<p class="err" role="alert">មិនបាន ${bad.length}៖ ${bad.slice(0, 5).map(b => e(b.name + ' (' + msg(b.error).replace('។', '') + ')')).join(', ')}</p>` : ''}
+      ${one ? `<p><b>${e(one.name)}</b><br>${e(one.login)}</p><input id="u-k" readonly value="${e(link(one))}" aria-label="តំណ">` : `<div class="scroll" style="max-height:46vh"><table class="cr"><thead><tr><th>ឈ្មោះ</th><th>គណនី</th><th>តំណ</th></tr></thead><tbody>${L.map((a, i) => `<tr><td>${e(a.name)}</td><td>${e(a.login)}</td><td><button data-k="${i}">ចម្លងសារ</button></td></tr>`).join('')}</tbody></table></div>`}
+      <div class="row end" style="margin-top:16px">${one ? `<button id="u-cp">ចម្លងសារ និងតំណ</button>${one.login.includes('@') ? `<a class="abtn" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(one.login)}&su=${encodeURIComponent('កំណត់ពាក្យសម្ងាត់ រដ្ឋបាលថ្នាក់រៀន')}&body=${encodeURIComponent(letter(one))}">ផ្ញើតាម Gmail</a>` : ''}` : '<button id="u-xl">ទាញយក Excel</button>'}<button class="main" data-x>បិទ</button></div>`);
+    if (one) { $('u-cp').onclick = v => copy(v.target, letter(one)); $('u-k').onclick = v => v.target.select(); return; }
+    $('dlg').querySelector('.cr').onclick = v => { const b = v.target.closest('[data-k]'); if (b) copy(b, letter(L[b.dataset.k])); };
     $('u-xl').onclick = () => A.save('xlsx', async () => {
-      const X = await A.excel(), w = new X.Workbook(), s = w.addWorksheet('គណនី', { pageSetup: { paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } }); s.columns = [{ width: 30 }, { width: 26 }, { width: 30 }];
-      if (LOGIN()) s.addRow(['គេហទំព័រ៖ ' + LOGIN()]); const h = s.addRow(H); V.forEach(r => s.addRow(r)); const b = { style: 'thin' };
-      s.eachRow((r, i) => r.eachCell(q => { q.font = { name: 'Khmer OS Battambang', size: 11, bold: i === h.number }; if (i >= h.number) q.border = { top: b, bottom: b, left: b, right: b }; }));
+      const X = await A.excel(), w = new X.Workbook(), s = w.addWorksheet('គណនី', { pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } }); s.columns = [{ width: 30 }, { width: 24 }, { width: 110 }];
+      s.addRow(['ឈ្មោះ', 'គណនី', 'តំណកំណត់ពាក្យសម្ងាត់ (ប្រើបានម្ដង ក្នុង ៧ ថ្ងៃ)']); L.forEach(a => s.addRow([a.name, a.login, { text: link(a), hyperlink: link(a) }])); const b = { style: 'thin' };
+      s.eachRow((r, i) => r.eachCell(q => { q.font = { name: 'Khmer OS Battambang', size: 11, bold: i === 1 }; q.border = { top: b, bottom: b, left: b, right: b }; }));
       return new Blob([await w.xlsx.writeBuffer()]);
     }, $('u-xl'), 'គណនី');
   }
@@ -115,12 +118,12 @@ window.rolesPanel = A => {
     }
     busy = false; load(); return { ok, bad };
   }
-  function addDlg(role) {
-    open(`<form id="uf"><h2 id="dh">បង្កើតគណនី${role === 'admin' ? ' Admin' : 'គ្រូ'}</h2>${role === 'admin' ? '<p class="warnb">Admin មើល និងកែបានទិន្នន័យទាំងអស់ រួមទាំងគណនី។</p>' : ''}<label>ឈ្មោះពេញ<input id="u-n" maxlength="120" required></label><label style="margin-top:12px">អ៊ីមែល ឬឈ្មោះគណនី<input id="u-l" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="120" required></label>
-      <p class="note">បើប្រើអ៊ីមែលពិត គ្រូអាចប្រើ «ភ្លេចពាក្យសម្ងាត់?» ដោយខ្លួនឯង។ ប្រព័ន្ធនឹងបង្កើតពាក្យសម្ងាត់បណ្ដោះអាសន្នឲ្យ។</p><p class="err" role="alert"></p><div class="row end"><button type="button" data-x>បោះបង់</button><button class="main">បង្កើត</button></div></form>`);
-    const f = $('uf'); $('u-n').focus();
+  function addDlg(role, s) { // s = សិស្ស (អ៊ីមែលមិនចាំបាច់)
+    open(`<form id="uf"><h2 id="dh">បង្កើតគណនី${role === 'admin' ? ' Admin' : s ? 'សិស្ស' : 'គ្រូ'}</h2>${role === 'admin' ? '<p class="warnb">Admin មើល និងកែបានទិន្នន័យទាំងអស់ រួមទាំងគណនី។</p>' : ''}${s ? `<p><b>${e(s.name)}</b></p>` : '<label>ឈ្មោះពេញ<input id="u-n" maxlength="120" required></label>'}<label style="margin-top:12px">អ៊ីមែល${s ? ' (បើគ្មាន ទុកទទេ)' : ''}<input id="u-l" type="email" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="120"${s ? '' : ' required'}></label>
+      <p class="note">${s ? `បើគ្មានអ៊ីមែល ឈ្មោះគណនីគឺ ${e(slug(C(), s))}។ ` : ''}បន្ទាប់ពីបង្កើត អ្នកនឹងទទួលបានតំណមួយ សម្រាប់ផ្ញើឲ្យម្ចាស់គណនីកំណត់ពាក្យសម្ងាត់ដោយខ្លួនឯង។</p><p class="err" role="alert"></p><div class="row end"><button type="button" data-x>បោះបង់</button><button class="main">បង្កើត</button></div></form>`);
+    const f = $('uf'); $(s ? 'u-l' : 'u-n').focus();
     f.onsubmit = async v => { v.preventDefault(); if (busy) return; const b = f.querySelector('.main'); b.disabled = true; f.querySelector('.err').textContent = '';
-      const r = await make([{ key: 0, role, name: $('u-n').value.trim(), login: $('u-l').value.trim() }]);
+      const l = $('u-l').value.trim(), r = await make([s ? { key: 0, role, student_id: s.id, name: s.name, login: l || slug(C(), s) } : { key: 0, role, name: $('u-n').value.trim(), login: l }]);
       if (r.ok.length) creds(r.ok, []); else { b.disabled = false; f.querySelector('.err').textContent = msg(r.bad[0].error); } };
   }
   function nameDlg(m) {
@@ -130,10 +133,10 @@ window.rolesPanel = A => {
   const DO = {
     again: () => { state = 'wait'; paint(); load(); }, add: d => addDlg(d.r), name: d => nameDlg(by(d.u)),
     onoff: async d => { const m = by(d.u); if (m.active && !await ask(`បិទគណនី «${m.name}»? អ្នកនេះនឹងមើល ឬកែទិន្នន័យមិនបានទៀតទេ រហូតដល់បើកវិញ។`, 'បិទគណនី')) return; act(() => must(sb().from('members').update({ active: !m.active }).eq('user_id', m.user_id)), m.active ? 'បានបិទគណនី' : 'បានបើកគណនីវិញ'); },
-    reset: async d => { const m = by(d.u); if (!await ask(`បង្កើតពាក្យសម្ងាត់ថ្មីឲ្យ «${m.name}»? ពាក្យសម្ងាត់ចាស់នឹងប្រើលែងកើត។`, 'បង្កើតថ្មី')) return; act(async () => creds((await call({ action: 'reset', user_id: m.user_id })).accounts, [])); },
+    reset: async d => { const m = by(d.u); if (!await ask(`បង្កើតតំណថ្មីឲ្យ «${m.name}» កំណត់ពាក្យសម្ងាត់ម្ដងទៀត? ពាក្យសម្ងាត់ និងតំណចាស់នឹងប្រើលែងកើត។`, 'បង្កើតតំណ')) return; act(async () => creds((await call({ action: 'reset', user_id: m.user_id })).accounts, [])); },
     del: async d => { const m = by(d.u); if (!await ask(`លុបគណនី «${m.name}»? ពិន្ទុ និងប្រវត្តិរូបនៅដដែល តែគណនីនេះយកមកវិញមិនបានទេ។`, 'លុបគណនី')) return; act(() => call({ action: 'delete', user_id: m.user_id }), 'បានលុបគណនី'); },
-    one: async d => { const s = A.studs().get(d.i), r = await make([{ key: 0, role: 'student', student_id: s.id, name: s.name, login: slug(C(), s) }]); r.ok.length ? creds(r.ok, []) : toast(msg(r.bad[0].error)); },
-    all: async () => { const c = C(), has = new Set(M.map(m => m.student_id)), L = [...A.studs().values()].sort((a, b) => a.no - b.no).filter(s => !has.has(s.id)); if (!await ask(`បង្កើតគណនីឲ្យសិស្ស ${L.length} នាក់ ក្នុងថ្នាក់ ${c.name}?`, 'បង្កើត')) return;
+    one: d => addDlg('student', A.studs().get(d.i)),
+    all: async () => { const c = C(), has = new Set(M.map(m => m.student_id)), L = [...A.studs().values()].sort((a, b) => a.no - b.no).filter(s => !has.has(s.id)); if (!await ask(`បង្កើតគណនីឲ្យសិស្ស ${L.length} នាក់ ក្នុងថ្នាក់ ${c.name}? ឈ្មោះគណនីបង្កើតដោយស្វ័យប្រវត្តិ ដោយមិនប្រើអ៊ីមែល។`, 'បង្កើត')) return;
       paintBusy(); const r = await make(L.map((s, i) => ({ key: i, role: 'student', student_id: s.id, name: s.name, login: slug(c, s) }))); r.ok.length ? creds(r.ok, r.bad) : toast(msg(r.bad[0].error)); },
     pub: async () => { const c = C(), x = pub(c); if (!await ask(`ផ្សាយលទ្ធផល ${x.D[0].data.t} ឲ្យសិស្ស ${x.D.length} នាក់មើល? សិស្សម្នាក់ៗឃើញតែរបស់ខ្លួន។`, 'ផ្សាយ')) return;
       act(async () => { const t = new Date().toISOString(), ids = new Set(x.D.map(d => d.student_id)), gone = x.old.filter(o => !ids.has(o.student_id)).map(o => o.student_id);

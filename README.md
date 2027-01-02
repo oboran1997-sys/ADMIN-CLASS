@@ -38,7 +38,7 @@
 | `schema.sql` | តារាង និងច្បាប់សុវត្ថិភាព រត់ម្ដងក្នុង SQL Editor |
 | `schema_extra.sql` | តារាងបន្ថែម រួមទាំង attendance សម្រាប់សម្រង់អវត្តមាន |
 | `roles.sql` | តួនាទី និងច្បាប់សិទ្ធិ រត់បន្ទាប់ពី schema ទាំងពីរ |
-| `supabase/functions/accounts` | Edge Function សម្រាប់បង្កើតគណនី និងពាក្យសម្ងាត់ថ្មី (បិទ Verify JWT ព្រោះកូដពិនិត្យដោយខ្លួនឯង) |
+| `supabase/functions/accounts` | Edge Function សម្រាប់បង្កើតគណនី និងតំណកំណត់ពាក្យសម្ងាត់ (បិទ Verify JWT ព្រោះកូដពិនិត្យដោយខ្លួនឯង) |
 
 ## តួនាទី
 

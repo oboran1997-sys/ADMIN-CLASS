@@ -121,22 +121,33 @@ function forgot(mail) {
     };
   });
 }
-function newPassword(user, first) {
+function newPassword(user, first, save) { // save(pw) ត្រឡប់លេខកូដកំហុស ឬគ្មាន
   return new Promise(done => {
-    inn.innerHTML = `<form><p class="say"></p><input type="email" autocomplete="username" hidden>
+    inn.innerHTML = `<form><p class="say"></p><input id="g-who" type="text" autocomplete="username" hidden>
       <label class="fld"><input id="g-new" type="password" autocomplete="new-password" minlength="8" placeholder=" " required><span>ពាក្យសម្ងាត់ថ្មី</span></label>
       <label class="fld"><input id="g-new2" type="password" autocomplete="new-password" placeholder=" " required><span>វាយម្ដងទៀត</span></label>
       <p class="err" role="alert"></p><button class="main">រក្សាទុកពាក្យសម្ងាត់</button></form>`;
     const f = inn.firstChild, b = f.querySelector('.main'), er = f.querySelector('.err'), a = f.querySelector('#g-new'), c = f.querySelector('#g-new2');
-    f.querySelector('.say').textContent = `${first ? 'ចូលលើកដំបូង៖ ' : ''}កំណត់ពាក្យសម្ងាត់ថ្មីសម្រាប់ ${user.email.replace(DOMAIN, '')} (យ៉ាងតិច ៨ តួ)`; f.querySelector('[type=email]').value = user.email;
+    f.querySelector('.say').textContent = `${save ? 'សូមស្វាគមន៍ ' + user.name + '។ ' : first ? 'ចូលលើកដំបូង៖ ' : ''}កំណត់ពាក្យសម្ងាត់ថ្មីសម្រាប់ ${user.email.replace(DOMAIN, '')} (យ៉ាងតិច ៨ តួ)`; f.querySelector('#g-who').value = user.email;
     f.onsubmit = async v => {
       v.preventDefault(); er.textContent = '';
       if (a.value !== c.value) { er.textContent = 'ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នា។'; return; }
-      b.disabled = true; const { error } = await sb.auth.updateUser({ password: a.value }); b.disabled = false;
+      b.disabled = true; const code = save ? await save(a.value) : null, { error } = save ? { error: code && { code } } : await sb.auth.updateUser({ password: a.value }); b.disabled = false;
       if (!error) return done();
       er.textContent = error.code === 'same_password' ? 'សូមប្រើពាក្យសម្ងាត់ខុសពីមុន។' : error.code === 'weak_password' ? 'ពាក្យសម្ងាត់ងាយពេក។ សូមប្រើអក្សរ លេខ និងសញ្ញាលាយគ្នា។' : 'រក្សាទុកមិនបាន។ សូមស្នើតំណថ្មីម្ដងទៀត។';
     };
   });
+}
+
+/* តំណពី Admin ឬគ្រូ៖ ម្ចាស់គណនីកំណត់ពាក្យសម្ងាត់ដោយខ្លួនឯង */
+async function setup(token) {
+  const call = async body => { const { data, error } = await sb.functions.invoke('accounts', { body }); if (!error) return data; let t = ''; try { t = (await error.context.json()).error; } catch {} throw t || 'net'; };
+  let u; try { u = await call({ action: 'peek', token }); } catch (x) { return login(x === 'expired' ? 'តំណនេះផុតកំណត់ ឬបានប្រើរួចហើយ។ សូមសុំតំណថ្មីពី Admin ឬគ្រូបន្ទុកថ្នាក់។' : 'ភ្ជាប់ទៅ Supabase មិនបាន។ សូមបើកតំណនេះម្ដងទៀត។'); }
+  return new Promise(done => newPassword({ email: u.login, name: u.name }, false, async pw => {
+    try { await call({ action: 'setup', token, password: pw }); } catch (x) { return x === 'weak' ? 'weak_password' : x; }
+    const { data, error } = await sb.auth.signInWithPassword({ email: mailOf(u.login), password: pw });
+    done(error ? login('បានកំណត់ពាក្យសម្ងាត់រួចហើយ។ សូមចូលគណនី។', u.login) : data.session);
+  }));
 }
 
 /* ---------- ប្ដូររវាងឯកសារ និងជួរតារាង ---------- */
@@ -270,10 +281,12 @@ async function start() {
   safe(() => { if (localStorage.getItem('gradebook-login') !== '2') { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); localStorage.setItem('gradebook-login', '2'); } });
   const hash = new URLSearchParams(location.hash.slice(1)), reset = /^(recovery|invite)$/.test(hash.get('type') || '') && hash.has('access_token'), badLink = hash.has('error');
   sb = window.supabase.createClient(origin, key, { auth: { storage: session } });
+  const invite = hash.get('setup'); addEventListener('hashchange', () => location.hash.startsWith('#setup=') && location.reload());
+  if (invite) { history.replaceState(null, '', location.pathname + location.search); await sb.auth.signOut({ scope: 'local' }); }
   const { data } = await sb.auth.getSession();
   if (reset || badLink) history.replaceState(null, '', location.pathname + location.search);
   if (reset && data.session) { me = data.session.user; await newPassword(me); }
-  else me = (data.session || await login(reset || badLink ? 'តំណនេះផុតកំណត់ ឬបានប្រើរួចហើយ។ សូមចុច «ភ្លេចពាក្យសម្ងាត់?» ម្ដងទៀត។' : '')).user;
+  else me = (invite ? await setup(invite) : data.session || await login(reset || badLink ? 'តំណនេះផុតកំណត់ ឬបានប្រើរួចហើយ។ សូមចុច «ភ្លេចពាក្យសម្ងាត់?» ម្ដងទៀត។' : '')).user;
   say('កំពុងបើកបញ្ជីពិន្ទុ…');
   try { await run(sb.from('classes').select('id').limit(1)); await run(sb.from('students').select('id').limit(1)); }
   catch (x) { say(x.missing ? 'Supabase មិនទាន់មានតារាង។ សូមរត់ schema.sql ក្នុង SQL Editor សិន។' : x.code === 'invalid_argument' ? 'Supabase មិនអនុញ្ញាតឲ្យបើកទិន្នន័យ។ សូមរត់ schema.sql ម្ដងទៀត ឬចូលគណនីឡើងវិញ។' : 'ភ្ជាប់ទៅ Supabase មិនបាន។ Project អាចត្រូវបានផ្អាក។', true);
