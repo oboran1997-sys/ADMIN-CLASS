@@ -205,6 +205,27 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 #p-tab .name{width:230px;min-width:230px;max-width:none}#p-tab .name button{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:center;font-weight:600;color:var(--nt)}#p-tab th.name{text-align:center}
 @media(max-width:600px){#p-tab .name{width:190px;min-width:190px}#p-tab .name button{grid-template-columns:62px minmax(0,1fr)}.acts button{flex:1 1 40%;padding-inline:8px}}
 
+/* ពិន្ទុគ្រប់មុខវិជ្ជា */
+#v-all{--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt);padding:4px 6px 12px}
+#v-all>h3{margin:0 0 12px;font:400 clamp(18px,2.4vw,24px)/1.8 Moul,"Khmer OS Muol Light",serif}#v-all .note{color:var(--nm)}
+#a-per{display:grid;gap:14px;margin-bottom:22px}#a-per div{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#a-per b{flex:none;min-width:86px;padding:6px 12px;border-radius:12px;background:var(--tc);color:var(--tx);text-align:center}
+#a-per button{min-height:50px;padding:4px 16px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);line-height:1.35;box-shadow:5px 5px 11px var(--nd),-5px -5px 11px var(--nl)}
+#a-per button small{display:block;font-size:13px;color:var(--nm);font-weight:400}#a-per button[aria-pressed=true]{background:var(--tc);color:var(--tx);font-weight:700}#a-per button[aria-pressed=true] small{color:inherit}
+#v-all table th{background:var(--side);color:var(--st);border-right:1px solid var(--sl);border-bottom-color:var(--sl);vertical-align:middle;padding:6px 5px}
+#agrid thead th{position:sticky;top:0;z-index:2}#agrid thead th.name{z-index:3}
+#v-all th.sj{white-space:normal;min-width:62px;max-width:84px;line-height:1.45}#v-all th small{color:inherit;font-weight:400}
+#v-all td{border-color:color-mix(in srgb,var(--nm) 28%,transparent)}#agrid td{padding:2px 4px}#agrid td:not(.name,.no,.sex,.calc){border-right:1px solid color-mix(in srgb,var(--nm) 18%,transparent)}
+#v-all .name{background:var(--nb);border-right:3px solid var(--gl)}#v-all th.name{background:var(--side);text-align:center}
+#agrid .name{width:216px;min-width:216px;max-width:none}#agrid .name div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;white-space:normal;font-weight:600;padding-left:6px}
+#agrid td input{width:58px;min-height:42px;color:var(--nt);border-radius:10px}#agrid td input.low{color:var(--red)}#agrid td input:focus{background:var(--nb);box-shadow:var(--in)}
+#agrid .calc{background:color-mix(in srgb,var(--tc) 13%,var(--nb));min-width:58px}#agrid tbody tr:focus-within td:not(.calc){background:color-mix(in srgb,#c9a84c 16%,var(--nb))}
+#a-sum{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px;margin:28px 0}
+#a-sum div{text-align:center;padding:12px 6px;border-radius:18px;box-shadow:5px 5px 12px var(--nd),-5px -5px 12px var(--nl)}#a-sum span{display:block;font-size:14px;line-height:1.5}#a-sum b{display:block;font-size:26px;line-height:1.3;color:var(--na)}#a-sum small{font-size:13px;color:var(--nm)}
+#a-stat td{height:50px;line-height:1.35}#a-stat td b{font-size:17px}#a-stat td small{display:block;font-size:13px;color:var(--nm)}#a-stat td span{color:var(--nm)}#a-stat .name{padding-left:14px;min-width:128px}
+@media(max-width:1100px){#a-sum{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){#agrid .name{width:158px;min-width:158px}#agrid .name div{grid-template-columns:52px minmax(0,1fr);gap:5px;padding-left:2px}#a-sum{grid-template-columns:repeat(2,minmax(0,1fr))}#a-per b{flex-basis:100%}#a-per button{flex:1 1 28%;padding-inline:8px}}
+
 .sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);padding-block:10px 26px}
 .big{font-size:clamp(44px,7vw,76px);font-weight:700;line-height:1.1;color:var(--blue)}
 .sum dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 0;border-top:1px solid var(--rule);padding-top:12px}
