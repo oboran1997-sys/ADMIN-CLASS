@@ -151,8 +151,34 @@ const run = async q => { const { data, error, status } = await q; if (error) thr
 const making = new Map(); // សិស្សត្រូវរង់ចាំថ្នាក់បង្កើតរួចសិន
 const write = async fn => { gen++; flying++; try { return await fn(); } finally { gen++; flying--; } };
 
+/* អវត្តមាន៖ មួយខែក្នុងគេហទំព័រ = ច្រើនជួរក្នុងតារាង attendance (សិស្សម្នាក់ មួយថ្ងៃ មួយជួរ) */
+const ST = { 'ច': 'ច្បាប់', 'អ': 'អត់ច្បាប់' }, TS = { 'ច្បាប់': 'ច', 'អត់ច្បាប់': 'អ' };
+const attDoc = (c, month) => {
+  const save = d => write(async () => {
+    await making.get(c)?.catch(() => {});
+    const up = [], del = new Map();
+    for (const s in d) for (const n in d[s]) {
+      const day = month + '-' + n.padStart(2, '0'), status = ST[d[s][n]];
+      if (status) up.push({ student_id: s, day, status }); else del.set(day, [...del.get(day) || [], s]);
+    }
+    if (up.length) await run(sb.from('attendance').upsert(up, { onConflict: 'student_id,day' }));
+    for (const [day, ids] of del) await run(sb.from('attendance').delete().eq('day', day).in('student_id', ids).in('status', Object.values(ST)));
+  });
+  return { set: save, update: save, delete: async () => {} }; // លុបសិស្ស ឬថ្នាក់ តារាងនេះលុបតាមដោយខ្លួនឯង
+};
+const attAll = async c => {
+  const m = new Map(), N = 1000;
+  for (let i = 0; ; i += N) {
+    const rows = await run(sb.from('attendance').select('id,student_id,day,status,students!inner(class_id)').eq('students.class_id', c).in('status', Object.values(ST)).order('id').range(i, i + N - 1));
+    for (const r of rows) { const k = r.day.slice(0, 7); if (!m.has(k)) m.set(k, {}); (m.get(k)[r.student_id] ??= {})[+r.day.slice(8)] = TS[r.status]; }
+    if (rows.length < N) break;
+  }
+  const docs = [...m].map(([id, d]) => ({ id, exists: true, data: () => d }));
+  return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } };
+};
 function doc(path) {
-  const [, c, , s] = path.split('/');
+  const [, c, kind, s] = path.split('/');
+  if (kind === 'att') return attDoc(c, s);
   if (!s) return {
     set: d => { const p = write(() => run(sb.from('classes').upsert(classRow(c, d)))); making.set(c, p); p.catch(() => {}).finally(() => making.get(c) === p && making.delete(c)); return p; },
     delete: () => write(() => run(sb.from('classes').delete().eq('id', c)))
@@ -169,7 +195,8 @@ function doc(path) {
   };
 }
 const fetchAll = async path => {
-  const c = path.split('/')[1];
+  const [, c, kind] = path.split('/');
+  if (kind === 'att') return attAll(c);
   const rows = c ? await run(sb.from('students').select('id,ord,name,sex,scores,profile').eq('class_id', c).order('ord'))
                  : await run(sb.from('classes').select('id,name,subject,year,settings'));
   const docs = rows.map(r => { const d = c ? studDoc(r) : classDoc(r); return { id: r.id, exists: true, data: () => d }; });
@@ -205,7 +232,7 @@ function oldData() {
     if (localStorage.getItem(DONE)) return null;
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i); if (!k.startsWith(PRE + 'classes/')) continue;
-      const [, c, , s] = k.slice(PRE.length).split('/'), d = JSON.parse(localStorage.getItem(k));
+      const [, c, kind, s] = k.slice(PRE.length).split('/'); if (kind === 'att') continue; const d = JSON.parse(localStorage.getItem(k));
       s ? S.push(studRow(s, c, d)) : C.push(classRow(c, d));
     }
   } catch { return null; }
