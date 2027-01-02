@@ -209,10 +209,10 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 #v-all{--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt);padding:4px 6px 12px}
 #a-title,#k-title,#r-title,#h-title{margin:0 0 12px;font:400 clamp(18px,2.4vw,24px)/1.8 Moul,"Khmer OS Muol Light",serif}#v-all .note{color:var(--nm)}
 #v-all [data-g="0"]{color:light-dark(#ff0000,#ff7070)}#v-all [data-g="1"]{color:light-dark(#ff00ff,#ff8cff)}#v-all [data-g="2"]{color:light-dark(#c00000,#ffa08c)}#v-all [data-g="3"]{color:light-dark(#00b050,#4fdc8c)}#v-all [data-g="4"]{color:light-dark(#0000ff,#8fa8ff)}#v-all [data-g="5"]{color:light-dark(#000000,#ffffff)}#v-all [data-g="6"]{color:light-dark(#5b6472,#adb5cc)}#v-all span[data-g],#agrid td[data-g]{font-weight:700}#agrid td[data-g]+td[data-g]{border-left:1px solid color-mix(in srgb,var(--nm) 28%,transparent);font-size:18px}
-:is(#a-per,#k-per,#r-per,#h-per){display:grid;gap:14px;margin-bottom:22px}:is(#a-per,#k-per,#r-per,#h-per) div{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-:is(#a-per,#k-per,#r-per,#h-per) b{flex:none;min-width:86px;padding:6px 12px;border-radius:12px;background:var(--tc);color:var(--tx);text-align:center}
-:is(#a-per,#k-per,#r-per,#h-per) button{min-height:50px;padding:4px 16px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);line-height:1.35;box-shadow:5px 5px 11px var(--nd),-5px -5px 11px var(--nl)}
-:is(#a-per,#k-per,#r-per,#h-per) button small{display:block;font-size:13px;color:var(--nm);font-weight:400}:is(#a-per,#k-per,#r-per,#h-per) button[aria-pressed=true]{background:var(--tc);color:var(--tx);font-weight:700}:is(#a-per,#k-per,#r-per,#h-per) button[aria-pressed=true] small{color:inherit}
+:is(#a-per,#k-per,#r-per,#h-per,#u-per){display:grid;gap:14px;margin-bottom:22px}:is(#a-per,#k-per,#r-per,#h-per,#u-per) div{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+:is(#a-per,#k-per,#r-per,#h-per,#u-per) b{flex:none;min-width:86px;padding:6px 12px;border-radius:12px;background:var(--tc);color:var(--tx);text-align:center}
+:is(#a-per,#k-per,#r-per,#h-per,#u-per) button{min-height:50px;padding:4px 16px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);line-height:1.35;box-shadow:5px 5px 11px var(--nd),-5px -5px 11px var(--nl)}
+:is(#a-per,#k-per,#r-per,#h-per,#u-per) button small{display:block;font-size:13px;color:var(--nm);font-weight:400}:is(#a-per,#k-per,#r-per,#h-per,#u-per) button[aria-pressed=true]{background:var(--tc);color:var(--tx);font-weight:700}:is(#a-per,#k-per,#r-per,#h-per,#u-per) button[aria-pressed=true] small{color:inherit}
 #v-all table th{background:var(--side);color:var(--st);border-right:1px solid var(--sl);border-bottom-color:var(--sl);vertical-align:middle;padding:6px 5px}
 #agrid thead th{position:sticky;top:0;z-index:2}#agrid thead th.name{z-index:3}
 #v-all th.sj{white-space:normal;min-width:62px;max-width:84px;line-height:1.45}#v-all th small{color:inherit;font-weight:400}
@@ -225,7 +225,7 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 #a-sum div{text-align:center;padding:12px 6px;border-radius:18px;box-shadow:5px 5px 12px var(--nd),-5px -5px 12px var(--nl)}#a-sum span{display:block;font-size:14px;line-height:1.5}#a-sum b{display:block;font-size:26px;line-height:1.3;color:var(--na)}#a-sum small{font-size:13px;color:var(--nm)}
 #a-stat td{height:50px;line-height:1.35}#a-stat td b{font-size:17px}#a-stat td small{display:block;font-size:13px;color:var(--nm)}#a-stat td span{color:var(--nm)}#a-stat .name{padding-left:14px;min-width:128px}
 @media(max-width:1100px){#a-sum{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){#agrid .name{width:158px;min-width:158px}#agrid .name div{grid-template-columns:52px minmax(0,1fr);gap:5px;padding-left:2px}#a-sum{grid-template-columns:repeat(2,minmax(0,1fr))}:is(#a-per,#k-per,#r-per,#h-per) b{flex-basis:100%}:is(#a-per,#k-per,#r-per,#h-per) button{flex:1 1 28%;padding-inline:8px}}
+@media(max-width:600px){#agrid .name{width:158px;min-width:158px}#agrid .name div{grid-template-columns:52px minmax(0,1fr);gap:5px;padding-left:2px}#a-sum{grid-template-columns:repeat(2,minmax(0,1fr))}:is(#a-per,#k-per,#r-per,#h-per,#u-per) b{flex-basis:100%}:is(#a-per,#k-per,#r-per,#h-per,#u-per) button{flex:1 1 28%;padding-inline:8px}}
 
 .sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);padding-block:10px 26px}
 .big{font-size:clamp(44px,7vw,76px);font-weight:700;line-height:1.1;color:var(--blue)}
@@ -300,3 +300,30 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0}
 #v-rc .mv{display:flex;gap:8px;flex:1 1 300px;max-width:440px}#v-rc .mv select{min-height:52px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);box-shadow:var(--in)}#v-rc .mv button{flex:none;width:48px;padding:0;font-size:22px}
 #rcp{max-width:820px;margin:18px auto;background:#fff;box-shadow:0 6px 26px #0004}#rcp canvas{display:block;width:100%;height:auto}#rcp p{margin:0;padding:40px 12px;text-align:center;color:#10222c}
 @media(max-width:600px){#v-rc .mv{flex-basis:100%;max-width:none}#v-rc .opts>div>div{flex:1 1 100%}:is(#r-gk,#r-who) button{flex:1 1 40%;padding-inline:8px}}
+
+/* ---------- តួនាទីអ្នកប្រើប្រាស់ ---------- */
+.noadm :is(#m-new,[data-do="m-new"],#e-new,#e-demo){display:none!important}
+.lim :is(#views button:not([data-v=all]),#m-add,#cset,#a-set,#a-in,#a-gs,#a-x,#a-pdf,#a-rule,#a-sum,#a-rule~.note,.calc){display:none!important}
+.lim #agrid thead th:nth-last-child(-n+4),.lim #a-stat tr>:last-child{display:none}.lim #agrid{width:auto}
+#v-us{--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt);padding:4px 6px 12px}#v-us .note{color:var(--nm)}
+#v-us>h3{margin:0 0 16px;font:400 clamp(18px,2.4vw,24px)/1.8 Moul,"Khmer OS Muol Light",serif}
+#u-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-bottom:18px}
+#u-tabs button{display:flex;align-items:center;gap:14px;min-height:76px;padding:10px 18px;text-align:start;border:0;border-radius:20px;background:var(--nb);color:var(--nt);font-weight:700;line-height:1.5;box-shadow:7px 7px 16px var(--nd),-7px -7px 16px var(--nl)}
+#u-tabs svg{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#u-tabs small{display:block;font-size:13px;font-weight:400;color:var(--nm)}
+#u-tabs button[aria-pressed=true]{background:var(--side);color:var(--st)}#u-tabs button[aria-pressed=true] small{color:inherit}
+#v-us section{margin:22px 0 30px;padding:20px clamp(12px,2.4vw,24px);border-radius:24px;box-shadow:9px 9px 22px var(--nd),-9px -9px 22px var(--nl)}
+#v-us .hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}#v-us h4{margin:0;font-size:18px}
+#v-us .ul{list-style:none;margin:0;padding:0}#v-us li{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 4px;border-top:1px solid color-mix(in srgb,var(--nm) 28%,transparent)}#v-us li:first-child{border-top:0}
+#v-us li>div:first-child{flex:1 1 210px}#v-us li small{display:block;color:var(--nm);font-size:14px;overflow-wrap:anywhere}#v-us li select{flex:1 1 220px;max-width:340px;min-height:48px;border:0;border-radius:14px;background:var(--nb);color:var(--nt);box-shadow:var(--in)}
+#v-us .bt{display:flex;flex-wrap:wrap;gap:10px}#v-us :is(.bt button,.go1){min-height:44px;padding:6px 16px;border:0;border-radius:14px;background:var(--nb);color:var(--na);font-weight:600;box-shadow:4px 4px 10px var(--nd),-4px -4px 10px var(--nl)}#v-us .go1{background:var(--side);color:var(--st)}#v-us button:disabled{opacity:.55;box-shadow:none}
+@media(hover:hover){#u-tabs button:hover,#v-us :is(.bt button,.go1):enabled:hover{background:#c9a84c;color:#06222f}#u-tabs button:hover small{color:inherit}}
+.bd{display:inline-block;margin-left:6px;padding:1px 10px;border-radius:10px;font-style:normal;font-size:13px;background:light-dark(#d5eedd,#17402a);color:light-dark(#0c5a2b,#a5e8bf)}.bd.new{background:light-dark(#faecc4,#473a12);color:light-dark(#6b4c00,#f3d98a)}.bd.off{background:light-dark(#dfe2ea,#383f54);color:light-dark(#4a5266,#c3cadd)}
+.warnb{margin:8px 0 14px;padding:10px 14px;border-radius:8px;background:light-dark(#faecc4,#473a12);color:light-dark(#573e00,#f3d98a)}.cr{width:100%}.cr td{text-align:start;white-space:normal;overflow-wrap:anywhere}.cr code{font-size:16px;white-space:nowrap}
+#stu{max-width:900px;margin:0 auto;padding:24px 16px 48px;color:var(--nt)}#stu header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start;margin-bottom:26px}#stu h1{margin:0;font:400 clamp(22px,5vw,30px)/1.7 Moul,"Khmer OS Muol Light",serif;color:inherit}#stu p{margin:2px 0;color:var(--nm)}
+#stu .tp{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#stu :is(.tp>button,nav button){min-height:48px;padding:6px 18px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);font-weight:600;box-shadow:5px 5px 11px var(--nd),-5px -5px 11px var(--nl)}
+#stu nav{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}#stu nav button[aria-pressed=true]{background:var(--tc);color:var(--tx)}
+.stn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-bottom:26px}.stn div,.stc{border-radius:22px;box-shadow:8px 8px 20px var(--nd),-8px -8px 20px var(--nl)}.stn div{padding:16px;text-align:center}.stn span{color:var(--nm);font-size:15px}.stn b{display:block;font-size:28px;line-height:1.5}.stn small{display:block;font-size:13px;font-weight:400;color:var(--nm)}
+.stc{padding:14px clamp(10px,3vw,24px);overflow-x:auto}#stu table{width:100%;border-collapse:collapse}#stu :is(th,td){padding:10px 8px;text-align:center;border:0;border-bottom:1px solid color-mix(in srgb,var(--nm) 28%,transparent);background:none;color:inherit;position:static}#stu :is(th,td):first-child{text-align:start}#stu tfoot td{font-weight:700;border-bottom:0}
+@media(max-width:480px){.stn{grid-template-columns:1fr 1fr;gap:14px}}
+#v-us .go1.go1:not(:hover){background:var(--side);color:var(--st)}.lim #v-all .card3{margin-bottom:26px}#v-us .two li:nth-child(n){border-top:0;padding-block:8px}
+@media(max-width:600px){#u-tabs{grid-template-columns:1fr 1fr;gap:12px}#u-tabs button{gap:8px;padding:8px 10px;font-size:15px}#u-tabs svg{width:24px;height:24px}}

@@ -32,6 +32,8 @@ create index if not exists students_owner_idx on public.students(owner);
 alter table public.classes  enable row level security;
 alter table public.students enable row level security;
 
+do $do$ begin
+if to_regclass('public.members') is null then -- បើបានរត់ roles.sql ហើយ រក្សាច្បាប់តាមតួនាទី
 drop policy if exists "own classes" on public.classes;
 create policy "own classes" on public.classes for all to authenticated
   using (owner = (select auth.uid()))
@@ -42,6 +44,8 @@ create policy "own students" on public.students for all to authenticated
   using (owner = (select auth.uid()))
   with check (owner = (select auth.uid())
     and exists (select 1 from public.classes c where c.id = class_id and c.owner = (select auth.uid())));
+end if;
+end $do$;
 
 revoke all on public.classes, public.students from anon;
 grant select, insert, update, delete on public.classes, public.students to authenticated;

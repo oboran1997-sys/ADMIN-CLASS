@@ -6,7 +6,7 @@
 <title>ប្រព័ន្ធគ្រប់គ្រងពិន្ទុ</title>
 <script id="theme">try{const t=localStorage.getItem("gb-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap">
-<link rel="stylesheet" href="style.css?v=2146817a">
+<link rel="stylesheet" href="style.css?v=ba9fbf5b">
 </head>
 <body>
 <div id="app">
@@ -35,6 +35,7 @@
       <button data-v="rc"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h5M8 16h3M14 15.500l1.500 1.500 3-3.500"/></svg>ព្រឹត្តិបត្រពិន្ទុ</button>
       <button data-v="hb"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.500 14 7 22l5-3 5 3-1.500-8M12 6.500v5"/></svg>តារាងកិត្តិយស</button>
       <button data-v="out"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21v-7h4v7M10 21V5h4v16M15 21V10h4v11"/></svg>លទ្ធផល និងចំណាត់ថ្នាក់</button>
+      <button data-v="us" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 2.500-6 6.500-6 1.500 0 2.800.3 3.800.9M17 12.500l4 1.500v3c0 2.500-1.700 4-4 4.800-2.300-.8-4-2.300-4-4.800v-3z"/></svg>គ្រប់គ្រងការប្រើប្រាស់</button>
     </div>
     <button id="m-add"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M19 7v6M16 10h6"/></svg>បន្ថែមសិស្ស</button>
     <button id="cset"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>កំណត់ថ្នាក់</button>
@@ -158,6 +159,13 @@
     <div id="hbp"></div>
   </div>
 
+  <div id="v-us" hidden>
+    <h3>គ្រប់គ្រងការប្រើប្រាស់</h3>
+    <div id="u-tabs" role="group" aria-label="ជ្រើសតួនាទី"></div>
+    <p class="note" id="u-can"></p>
+    <div id="u-body"></div>
+  </div>
+
   <div id="v-in">
     <div class="tools">
       <div class="seg" id="sems"><button data-s="1">ឆមាសទី១</button><button data-s="2">ឆមាសទី២</button></div>
@@ -188,9 +196,10 @@
 
 <script src="khmerdate.js?v=e8f0d7f9"></script>
 <script src="config.js"></script>
-<script src="supabase.js?v=ec4f008f"></script>
+<script src="supabase.js?v=050f8c64"></script>
 <script src="attend.js?v=3f6d2cd0"></script>
 <script src="report.js?v=12ea4d4a"></script>
-<script src="app.js?v=82aea393"></script>
+<script src="roles.js?v=2226a93e"></script>
+<script src="app.js?v=2a959f6a"></script>
 </body>
 </html>

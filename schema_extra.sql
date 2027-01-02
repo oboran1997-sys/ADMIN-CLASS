@@ -70,6 +70,8 @@ alter table public.attendance    enable row level security;
 alter table public.timetable     enable row level security;
 alter table public.student_notes enable row level security;
 
+do $do$ begin
+if to_regclass('public.members') is null then -- បើបានរត់ roles.sql ហើយ រក្សាច្បាប់តាមតួនាទី
 drop policy if exists "own teacher" on public.teachers;
 create policy "own teacher" on public.teachers for all to authenticated
   using (owner = (select auth.uid())) with check (owner = (select auth.uid()));
@@ -93,6 +95,8 @@ drop policy if exists "own student_notes" on public.student_notes;
 create policy "own student_notes" on public.student_notes for all to authenticated
   using (owner = (select auth.uid()))
   with check (owner = (select auth.uid()) and exists (select 1 from public.students s where s.id = student_id and s.owner = (select auth.uid())));
+end if;
+end $do$;
 
 -- ៦. ទិដ្ឋភាពពិន្ទុ៖ មួយពិន្ទុ មួយជួរ ងាយអាន (ទាញពីពិន្ទុក្នុងគេហទំព័រដោយស្វ័យប្រវត្តិ)
 create or replace view public.score_list with (security_invoker = true) as

@@ -52,8 +52,10 @@ const blank=()=>({subj:SUBJ.map(j=>({...j})),div:DIV,name:'',subject:'គណិ�
 let db=null,classes=new Map(),studs=new Map(),cid=null,view='in',sem=1,per=null,sort='no',off=null,ready=false,loadedStuds=false,undo=[],sig='',failed=false,dl=null,form=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('gb-'+k);localStorage.setItem('gb-'+k,v)}catch{return null}};
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem('gb-'+k);sessionStorage.setItem('gb-'+k,v)}catch{return null}}; // បើកថ្មី ចាប់ពីទំព័រដើម
-cid=ls('cid');view=ss('view');view=view==='prof'?'docs':['info','docs','in','at','all','rk','rc','hb','out'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
+cid=ls('cid');view=ss('view');view=view==='prof'?'docs':['info','docs','in','at','all','rk','rc','hb','out','us'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
 const C=()=>classes.get(cid);
+const GB=()=>window.GB,lim=id=>!!GB()&&!GB().full(id); // lim = គ្រូតាមមុខវិជ្ជា៖ ឃើញតែមុខវិជ្ជាខ្លួន
+const mine=c=>lim(c.id)?{...c,subj:c.subj.filter(j=>GB().subs(c.id).includes(j.id))}:c;
 
 /* ---------- រក្សាទុក៖ មួយឯកសារ មួយការសរសេរម្ដង ---------- */
 const Q=new Map(),busy=new Set();let qt;
@@ -110,7 +112,8 @@ const list=()=>[...studs.values()].sort((a,b)=>sort==='az'?coll.compare(a.name,b
 function render(){
   $('load').hidden=ready;if(!ready)return;
   if(!classes.has(cid)){const n=order()[0];if(n)return pick(n.id);cid=null}
-  const c=C();
+  const c=C(),L=!!c&&lim(c.id);if(view==='us'&&!GB())view='home';if(L)view='all';document.body.classList.toggle('lim',L);$('views').querySelector('[data-v=us]').hidden=!GB();
+  if(!c&&GB()&&!GB().admin)$('empty').innerHTML='<div><h2>មិនទាន់មានថ្នាក់</h2><p>Admin មិនទាន់ចាត់តាំងថ្នាក់ ឬមុខវិជ្ជាឲ្យគណនីនេះទេ។ សូមទាក់ទង Admin រួចបើកទំព័រឡើងវិញ។</p></div>';
   $('empty').hidden=!!c;if(!c)document.body.classList.remove('home','soft');$('book').hidden=!c;
   $('tabs').innerHTML=c?order().map(k=>`<button data-c="${e(k.id)}" aria-pressed="${k.id===cid}">${e(k.name)}</button>`).join(''):'';
   for(const b of [...$('views').children,$('m-add'),$('cset')])b.disabled=!c;$('tabs').hidden=!c;
@@ -119,8 +122,8 @@ function render(){
   $('demo').hidden=!c.sample;
   for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   for(const b of $('sems').children)b.setAttribute('aria-pressed',+b.dataset.s===sem);
-  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-docs').hidden=view!=='docs';$('v-all').hidden=view!=='all';$('v-rk').hidden=view!=='rk';$('v-hb').hidden=view!=='hb';$('v-at').hidden=view!=='at';$('v-rc').hidden=view!=='rc';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='docs'||view==='all'||view==='rk'||view==='hb'||view==='at'||view==='rc');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=$('a-undo').disabled=$('t-undo').disabled=!undo.length;
-  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='docs'?docs(c):view==='all'?allv(c):view==='rk'?rankv(c):view==='hb'?honorv(c):view==='at'?AT.draw(c):view==='rc'?RC.draw(c):out(c);
+  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-docs').hidden=view!=='docs';$('v-all').hidden=view!=='all';$('v-rk').hidden=view!=='rk';$('v-hb').hidden=view!=='hb';$('v-at').hidden=view!=='at';$('v-rc').hidden=view!=='rc';$('v-us').hidden=view!=='us';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='docs'||view==='all'||view==='rk'||view==='hb'||view==='at'||view==='rc'||view==='us');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=$('a-undo').disabled=$('t-undo').disabled=!undo.length;
+  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='docs'?docs(c):view==='all'?allv(c):view==='rk'?rankv(c):view==='hb'?honorv(c):view==='at'?AT.draw(c):view==='rc'?RC.draw(c):view==='us'?UP.draw(c):out(c);
 }
 const order=()=>[...classes.values()].sort((a,b)=>(a.t||0)-(b.t||0));
 const cols=c=>[...c['s'+sem].map(m=>[m.id,'ខែ'+m.n]),['x'+sem,'ប្រឡងឆមាស']];
@@ -1039,7 +1042,7 @@ function classDlg(id,draft){
   <div class="two">${ms(1)}${ms(2)}</div>
   <fieldset><legend>និទ្ទេសចាប់ពី (%)</legend><div class="five">${src.cut.map((t,i)=>`<label>${LET[i]}<input id="c-g${i}" inputmode="decimal" value="${e(t)}"></label>`).join('')}</div></fieldset>
   <p class="err" id="cerr" role="alert"></p>
-  <div class="row end">${id?'<button type="button" class="del" id="cdel">លុបថ្នាក់</button>':''}<button type="button" data-x>បោះបង់</button><button class="main">រក្សាទុក</button></div></form>`);
+  <div class="row end">${id&&(!GB()||GB().admin)?'<button type="button" class="del" id="cdel">លុបថ្នាក់</button>':''}<button type="button" data-x>បោះបង់</button><button class="main">រក្សាទុក</button></div></form>`);
   if(src.from&&$('c-from'))$('c-from').value=src.from;
   const read=()=>{const mm=n=>[...$('ms'+n).children].map(d=>({id:d.dataset.id,n:d.firstElementChild.value.trim()}));
     return{name:$('c-name').value.trim(),subject:$('c-sub').value.trim(),year:$('c-year').value.trim(),max:num($('c-max').value),w:num($('c-w').value),cut:[0,1,2,3,4].map(i=>num($('c-g'+i).value)),s1:mm(1),s2:mm(2),from:$('c-from')?.value||''}};
@@ -1069,7 +1072,7 @@ function classDlg(id,draft){
       for(const s of copy)saveS({id:uid(),no:s.no,name:s.name,sex:s.sex,scores:{},p:{...s.p}});
       render();
     }};
-  if(id)$('cdel').onclick=async()=>{
+  if($('cdel'))$('cdel').onclick=async()=>{
     if(!await ask(`លុបថ្នាក់ «${classes.get(id).name}» រួមទាំងសិស្ស និងពិន្ទុទាំងអស់? ការលុបនេះយកមកវិញមិនបានទេ។`,'លុបថ្នាក់'))return;
     let ids=[...studs.keys()],am=[];
     if(db)try{ids=(await db.collection(cp(id)+'/students').get()).docs.map(d=>d.id);if(db.local)am=(await db.collection(cp(id)+'/att').get()).docs.map(d=>d.id)}catch{return $('cerr').textContent='លុបមិនបាន។ សូមព្យាយាមម្ដងទៀត។'}
@@ -1181,11 +1184,13 @@ function demo(){
 }
 
 /* ---------- សម្រង់អវត្តមាន (attend.js) ---------- */
-const AT=window.attendance({$,e,C,put,over,cp,toast,remember,saveC,save,excel,kit,pval,leadPdf,leadXlsx,studs:()=>studs,db:()=>db,loaded:()=>loadedStuds,active:()=>view==='at'&&!!C(),changed:()=>{if(view==='rc'&&C())RC.draw(C())},pending:()=>[...flying,...Q]});
+const AT=window.attendance({$,e,C,put,over,cp,toast,remember,saveC,save,excel,kit,pval,leadPdf,leadXlsx,studs:()=>studs,db:()=>db,loaded:()=>loadedStuds,active:()=>view==='at'&&!!C(),changed:()=>{if(!C())return;if(view==='rc')RC.draw(C());if(view==='us')UP.draw(C())},pending:()=>[...flying,...Q]});
 /* ---------- ព្រឹត្តិបត្រពិន្ទុ (report.js) ---------- */
 const RC=window.reportCard({$,e,C,ls,toast,save,excel,kit,pval,leadPdf,leadXlsx,calc,aper,gscale,gof,GC,chips,needs,r2,studs:()=>studs,loaded:()=>loadedStuds,tally:AT.tally,ap:v=>{if(v!==undefined)ap=v;return ap}});
 
 /* ---------- ចាប់ផ្ដើម ---------- */
+/* ---------- តួនាទីអ្នកប្រើប្រាស់ (roles.js) ---------- */
+const UP=window.rolesPanel({$,e,C,ls,toast,ask,open,save,excel,calc,aper,gof,chips,r2,order,classes:()=>classes,studs:()=>studs,loaded:()=>loadedStuds,tally:AT.tally,active:()=>view==='us'&&!!C(),ap:v=>{if(v!==undefined)ap=v;return ap}});
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({per,d:form?.read?{k:form.k,id:form.id,v:form.read()}:null}));
 let draft=null;
@@ -1200,7 +1205,7 @@ const slow=setTimeout(()=>{if(!ready)$('load').textContent='មិនទាន�
   if(!db){clearTimeout(slow);ready=true;render();restore();return}
   db.collection('classes').onSnapshot(q=>{
     const m=new Map();
-    for(const d of q.docs){const x=over(cp(d.id),d.data());if(x)m.set(d.id,normC(x,d.id))}
+    for(const d of q.docs){const x=over(cp(d.id),d.data());if(x)m.set(d.id,mine(normC(x,d.id)))}
     for(const[p,o]of[...flying,...Q])if(o.op==='set'&&p.split('/').length===2){const k=p.split('/')[1];if(!m.has(k))m.set(k,normC(o.data,k))}
     classes=m;
     if(!ready){if(q.metadata.fromCache&&!m.size)return;ready=true;clearTimeout(slow);if(m.has(cid))pick(cid);else render();restore()}
