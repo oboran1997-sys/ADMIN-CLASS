@@ -116,7 +116,7 @@ function doc(){
   const c=C(),I=c.info,d='................',id=[...c.s1,...c.s2].find(m=>m.n.replace(/^ខែ/,'').trim()===MN[M-1])?.id,Yr=mode==='year',dt=!Yr&&c.dates[id]||{},pt=!Yr&&c.dates['p_'+id]||{};
   const day_='ថ្ងៃ...............ខែ..............ឆ្នាំ................ព.ស.២៥៧...',sol=`${I.commune||d}, ថ្ងៃទី.........ខែ..............ឆ្នាំ២០២...`,ms=months(),n=Yr?ms.length:dim(Y,M);
   const split=s=>[A.pval(s,'ln'),A.pval(s,'fn')];
-  return{c,Yr,n,ms,t:total(),title:title(),sub:`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា ${c.year}`,left:[I.province?(/^(ខេត្ត|រាជធានី)/.test(I.province)?'':'ខេត្ត')+I.province:d,'មន្ទីរអប់រំ យុវជន និងកីឡា',I.school||d],
+  return{c,Yr,n,ms,t:total(),title:title(),sub:`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា ${c.year}`,
     H:Yr?ms.map(x=>MN[x[1]-1]):Array.from({length:n},(_,i)=>i+1),off:Yr?[]:Array.from({length:n},(_,i)=>isOff(Y,M,i+1)),
     L:studs().map((s,i)=>{const k=Yr?ms.map(([y,m])=>count(y,m,s.id)):[count(Y,M,s.id)],p=k.reduce((a,x)=>a+x[0],0),u=k.reduce((a,x)=>a+x[1],0);return{no:i+1,nm:split(s),sex:s.sex,v:Yr?k.map(x=>x[0]+x[1]||''):Array.from({length:n},(_,j)=>mark(Y,M,s.id,j+1)),p,u}}),
     boss:[[0,'បានឃើញ និងឯកភាព'],[1,pt.l||day_],[2,pt.s||sol],[3,I.ptitle||'នាយកសាលា',1],[7,I.principal||'']],teach:[[1,dt.l||day_],[2,dt.s||sol],[3,'គ្រូបន្ទុកថ្នាក់',1],[7,I.teacher||'']]};
@@ -124,13 +124,13 @@ function doc(){
 const facts=t=>[['ចំនួនសិស្សដែលមករៀន',t.n],['ចំនួនថ្ងៃសិក្សា',t.days],['ចំនួនពេលដែលសិស្សត្រូវមករៀន',t.must],['ចំនួនពេលអវត្តមាន',t.abs],['ចំនួនពេលមករៀនពិតប្រាកដ',t.come],['ភាគរយអវត្តមាន',pct(t.pc)]];
 async function pdf(){
   const d=doc(),W=210,H=297,X=7,{T,text,rect,blank,push,done}=await A.kit(W,H),HF='#d9edf5',tw=d.Yr?10:8,nw=d.Yr?44:38,fix=6+nw+6+3*tw,w=(W-2*X-fix)/d.n;
-  const cw=[6,nw,6,...d.H.map(()=>w),tw,tw,tw],cx=cw.reduce((a,v)=>[...a,a.at(-1)+v],[X]),N=d.L.length,hh=7,head=43,lh=4.4,tail=3+15.5+8*lh,bot=H-7;
+  const cw=[6,nw,6,...d.H.map(()=>w),tw,tw,tw],cx=cw.reduce((a,v)=>[...a,a.at(-1)+v],[X]),N=d.L.length,hh=7,head=45,lh=4.4,tail=3+15.5+8*lh,bot=H-7;
   let rh=Math.min(6.2,(bot-head-hh-tail)/(N+1)),slots=[N];
   if(rh<3.5){rh=5;slots=[];let n=N,y=head+hh;for(;;){const t=Math.min(n,Math.floor((bot-5-y)/rh));slots.push(t);n-=t;y+=t*rh;if(!n){if(y+rh+tail>bot-5)slots.push(0);break}y=X+hh}}
   const box=(v,j,y,h,o={},fill,k=1)=>{const ww=cx[j+k]-cx[j];rect(cx[j],y,ww,h,fill);text(v,cx[j],y,ww,h,o)};let r=0;
   for(let p=0;p<slots.length;p++){
     blank();let y=X;
-    if(!p){d.left.forEach((t,i)=>text(t,X,y+5+i*6,80,6,{s:3.3,f:T}));text('ព្រះរាជាណាចក្រកម្ពុជា',W-X-75,y,75,6.5,{s:3.6,f:T});text('ជាតិ សាសនា ព្រះមហាក្សត្រ',W-X-75,y+6.5,75,6.5,{s:3.5,f:T});text(d.title,X,y+21.5,W-2*X,8,{s:4.5,f:T,col:'#005a7d'});text(d.sub,X,y+29,W-2*X,6.5,{s:3.5,f:T});y=head}
+    if(!p){A.leadPdf({text,T},d.c,W,X,y,6);text(d.title,X,y+23.5,W-2*X,7.5,{s:4.5,f:T,col:'#005a7d'});text(d.sub,X,y+30.5,W-2*X,6.5,{s:3.5,f:T});y=head}
     if(slots[p]||!p){['ល.រ','គោត្តនាម និង នាម','ភេទ',...d.H,'ច','អ','សរុប'].forEach((t,j)=>box(t,j,y,hh,{s:d.Yr&&j>2?2.6:2.7,b:true},d.off[j-3]?'#cfd6da':HF));y+=hh}
     for(let i=0;i<slots[p];i++,r++,y+=rh){const o=d.L[r],s=Math.min(2.9,rh*.7);[o.no,o.nm.join(' ').trim(),o.sex,...o.v,o.p,o.u,o.p+o.u].forEach((v,j)=>box(v,j,y,rh,{s,al:j===1?'left':'center',b:j>2,col:v==='អ'?'#d00000':v==='ច'?'#0038c0':'#10222c'},d.off[j-3]?'#e6eaec':r%2?'#f5fafc':'#fff'))}
     if(p===slots.length-1){
@@ -150,7 +150,7 @@ async function xlsx(){
   const a=5,b=4+d.n,N=b+3,r0=8,r1=Math.max(8,7+d.L.length),T=r1+1,L=i=>w.getColumn(i).letter,half=Math.floor(N/2);
   w.columns=[4.5,10,14,5,...d.H.map(()=>d.Yr?8.5:3.3),...[6,6,6.5]].map(x=>({width:x}));
   const at=(r,i,j,v,font,al='center')=>{if(j>i)w.mergeCells(r,i,r,j);Object.assign(w.getCell(r,i),{value:v===''?null:v,font,alignment:{horizontal:al,vertical:'middle',shrinkToFit:true}})};
-  at(1,half+1,N,'ព្រះរាជាណាចក្រកម្ពុជា',MU(11));at(2,half+1,N,'ជាតិ សាសនា ព្រះមហាក្សត្រ',MU(11));d.left.forEach((t,i)=>at(i+2,1,Math.min(half,12),t,MU(10)));at(5,1,N,d.title,MU(13,'FF005A7D'));at(6,1,N,d.sub,MU(10));for(let i=1;i<7;i++)w.getRow(i).height=i===5?27:21;
+  A.leadXlsx(w,d.c,N);at(5,1,N,d.title,MU(13,'FF005A7D'));at(6,1,N,d.sub,MU(10));w.getRow(5).height=27;w.getRow(6).height=21;
   ['ល.រ','គោត្តនាម','នាម','ភេទ',...d.H,'ច','អ','សរុប'].forEach((t,i)=>Object.assign(w.getCell(7,i+1),{value:t,font:F({bold:true}),border:box,fill:d.off[i-4]?fill('FFCFD6DA'):HF,alignment:{horizontal:'center',vertical:'middle',shrinkToFit:true}}));w.getRow(7).height=24;
   d.L.forEach((o,k)=>{const r=r0+k,R=`${L(a)}${r}:${L(b)}${r}`,P=L(b+1)+r,U=L(b+2)+r;w.getRow(r).height=17;
     [o.no,...o.nm,o.sex,...o.v,d.Yr?o.p:{formula:`COUNTIF(${R},"ច")`,result:o.p},d.Yr?o.u:{formula:`COUNTIF(${R},"អ")`,result:o.u},{formula:`${P}+${U}`,result:o.p+o.u}].forEach((v,i)=>{const q=w.getCell(r,i+1);Object.assign(q,{value:v===''?null:v,font:F({bold:i>3,...(v==='អ'?{color:{argb:'FFD00000'}}:v==='ច'?{color:{argb:'FF0038C0'}}:{})}),border:box,alignment:{horizontal:i===1||i===2?'left':'center',vertical:'middle',shrinkToFit:i<4}});if(d.off[i-4])q.fill=fill('FFE6EAEC');if(!d.Yr&&i>3&&i<4+d.n)q.dataValidation={type:'list',allowBlank:true,formulae:['"ច,អ"']}})});

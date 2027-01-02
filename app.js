@@ -344,6 +344,23 @@ function gsheet(rv=review,priv='លេខទូរស័ព្ទ និងអ�
     catch{er.textContent='ទាញតាមតំណមិនបាន។ សូមពិនិត្យការ Share ឬប្រើវិធីទី១។'}
     if(b.isConnected){b.disabled=false;b.textContent='បន្ត'}};
 }
+/* ---------- ក្បាលលិខិតរួម តាមការណែនាំក្រសួង៖ ព្រះរាជាណាចក្រ និងជាតិ នៅកណ្ដាល រួចមន្ទីរ និងសាលា នៅខាងឆ្វេង ---------- */
+const KH2=['ព្រះរាជាណាចក្រកម្ពុជា','ជាតិ សាសនា ព្រះមហាក្សត្រ'];
+function lead(c){ // ខេត្ត និងសាលា យកពីតារាងព័ត៌មាន
+  const p=(c.info.province||'').trim(),d='................';
+  return['មន្ទីរអប់រំ យុវជន និងកីឡា '+(/^(ខេត្ត|រាជធានី)/.test(p)?p:(p==='ភ្នំពេញ'?'រាជធានី':'ខេត្ត')+(p||d)),(c.info.school||'').trim()||d];
+}
+const leadHtml=c=>`${KH2.map(t=>`<p class="mu">${t}</p>`).join('')}<div class="lf">${lead(c).map(t=>`<p class="mu">${e(t)}</p>`).join('')}</div>`;
+// PDF៖ u = កម្ពស់មួយបន្ទាត់ (mm) ក្បាលទាំងមូលខ្ពស់ 3.84u
+function leadPdf({text,T},c,W,M,y,u=6,s=3.8){
+  KH2.forEach((t,i)=>text(t,M,y+i*u,W-2*M,u,{s:i?s*.95:s,f:T}));
+  lead(c).forEach((t,i)=>text(t,M,y+(2+i*.92)*u,W/2,u*.92,{s:s*.88,f:T,al:'left'}));
+}
+// Excel៖ ជួរដេកទី ១ ដល់ ៤
+function leadXlsx(w,c,n,size=11,h=21){
+  let k=1,a=w.getColumn(1).width||9;while(k<n&&a<size*4.8)a+=w.getColumn(++k).width||9;
+  [...KH2,...lead(c)].forEach((t,i)=>{const r=i+1,to=i<2?n:k;if(to>1)w.mergeCells(r,1,r,to);Object.assign(w.getCell(r,1),{value:t,font:{name:'Khmer OS Muol Light',size:i<2?size:size-1},alignment:{horizontal:i<2?'center':'left',vertical:'middle',shrinkToFit:i>1}});w.getRow(r).height=h});
+}
 /* ទាញយក A3 */
 const fname=(x,n='បញ្ជីប្រវត្តិរូបសិស្ស')=>`${n} ${C().name}.${x}`.replace(/[\\/:*?"<>|]/g,'-');
 const meta=()=>{const c=C(),L=list();return{c,L,line:[`ថ្នាក់ទី ${c.name}`,`សិស្សសរុប ${L.length} នាក់`,`ស្រី ${L.filter(s=>s.sex==='ស').length} នាក់`,`ឆ្នាំសិក្សា ${c.year}`],today:(()=>{const d=new Date();return dayText([d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),c.info.commune)})()}};
@@ -355,18 +372,18 @@ async function save(x,data,b,n){
 }
 async function xlsx(){
   const X=await excel(),{c,L,line,today}=meta(),z=new X.Workbook(),n=PC.length+1;
-  const w=z.addWorksheet('បញ្ជីប្រវត្តិរូប',{views:[{state:'frozen',xSplit:4,ySplit:5}],pageSetup:{paperSize:8,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.3,right:.3,top:.4,bottom:.5,header:.2,footer:.2},printTitlesRow:'4:5'},headerFooter:{oddFooter:'&C&P / &N'}});
+  const w=z.addWorksheet('បញ្ជីប្រវត្តិរូប',{views:[{state:'frozen',xSplit:4,ySplit:9}],pageSetup:{paperSize:8,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.3,right:.3,top:.4,bottom:.5,header:.2,footer:.2},printTitlesRow:'8:9'},headerFooter:{oddFooter:'&C&P / &N'}});
   const F=(o={})=>({name:'Khmer OS Battambang',size:10,...o}),mid={horizontal:'center',vertical:'middle',wrapText:true},ln={style:'thin',color:{argb:'FF7F9BA8'}},box={top:ln,left:ln,bottom:ln,right:ln};
   w.columns=[{width:5},...PC.map(p=>({width:Math.max(5,p[3]*.78)}))];
-  w.mergeCells(1,1,1,n);Object.assign(w.getCell(1,1),{value:'បញ្ជីប្រវត្តិរូបសិស្ស',font:F({name:'Khmer OS Muol Light',size:16,color:{argb:'FF005A7D'}}),alignment:mid});w.getRow(1).height=36;
-  w.mergeCells(2,1,2,n);Object.assign(w.getCell(2,1),{value:[c.info.school,...line].filter(Boolean).join('     '),font:F({size:11,bold:true}),alignment:mid});w.getRow(2).height=24;w.getRow(3).height=6;
+  leadXlsx(w,c,n,13,25);w.mergeCells(5,1,5,n);Object.assign(w.getCell(5,1),{value:'បញ្ជីប្រវត្តិរូបសិស្ស',font:F({name:'Khmer OS Muol Light',size:16,color:{argb:'FF005A7D'}}),alignment:mid});w.getRow(5).height=36;
+  w.mergeCells(6,1,6,n);Object.assign(w.getCell(6,1),{value:line.join('     '),font:F({size:11,bold:true}),alignment:mid});w.getRow(6).height=24;w.getRow(7).height=6;
   const H=(r,k,v)=>{w.getCell(r,k).value=v};
-  w.mergeCells(4,1,5,1);H(4,1,'ល.រ');let k=2;
-  for(const g of groups()){const s=g.c.length;if(s===1){w.mergeCells(4,k,5,k);H(4,k,g.n)}else{w.mergeCells(4,k,4,k+s-1);H(4,k,g.n);g.c.forEach((p,i)=>{if(p[2]){if(g.c[i+1]&&!g.c[i+1][2])w.mergeCells(5,k+i,5,k+i+1);H(5,k+i,p[2])}})}k+=s}
-  for(const r of[4,5]){w.getRow(r).height=26;for(let i=1;i<=n;i++)Object.assign(w.getCell(r,i),{font:F({bold:true,color:{argb:'FFFFFFFF'}}),alignment:mid,border:box,fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FF0078A4'}}})}
-  L.forEach((s,i)=>{const r=6+i;w.getRow(r).height=27;w.getCell(r,1).value=i+1;PC.forEach(([q],j)=>{const v=pval(s,q),d=w.getCell(r,j+2);if(DAY.has(q)&&/^\d{4}-\d\d-\d\d$/.test(v)){d.value=new Date(v+'T00:00:00Z');d.numFmt='dd\\-mm\\-yyyy'}else if(/^(sid|er|es)$/.test(q)&&/^[1-9]\d{0,8}$/.test(v))d.value=+v;else{d.value=v||null;d.numFmt='@'}});
+  w.mergeCells(8,1,9,1);H(8,1,'ល.រ');let k=2;
+  for(const g of groups()){const s=g.c.length;if(s===1){w.mergeCells(8,k,9,k);H(8,k,g.n)}else{w.mergeCells(8,k,8,k+s-1);H(8,k,g.n);g.c.forEach((p,i)=>{if(p[2]){if(g.c[i+1]&&!g.c[i+1][2])w.mergeCells(9,k+i,9,k+i+1);H(9,k+i,p[2])}})}k+=s}
+  for(const r of[8,9]){w.getRow(r).height=26;for(let i=1;i<=n;i++)Object.assign(w.getCell(r,i),{font:F({bold:true,color:{argb:'FFFFFFFF'}}),alignment:mid,border:box,fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FF0078A4'}}})}
+  L.forEach((s,i)=>{const r=10+i;w.getRow(r).height=27;w.getCell(r,1).value=i+1;PC.forEach(([q],j)=>{const v=pval(s,q),d=w.getCell(r,j+2);if(DAY.has(q)&&/^\d{4}-\d\d-\d\d$/.test(v)){d.value=new Date(v+'T00:00:00Z');d.numFmt='dd\\-mm\\-yyyy'}else if(/^(sid|er|es)$/.test(q)&&/^[1-9]\d{0,8}$/.test(v))d.value=+v;else{d.value=v||null;d.numFmt='@'}});
     for(let j=1;j<=n;j++){const left=[3,4,5,6].includes(j);Object.assign(w.getCell(r,j),{font:F(),border:{top:ln,bottom:ln,...(joined(j-2)?{}:{left:ln}),...(joined(j-1)?{}:{right:ln})},alignment:{horizontal:left?'left':'center',vertical:'middle',wrapText:true}});if(i%2)w.getCell(r,j).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEAF5FA'}}}});
-  let r=7+L.length;const S=(row,a,b,v,o)=>{w.mergeCells(row,a,row,b);Object.assign(w.getCell(row,a),{value:v||null,font:F({size:11,...o}),alignment:{horizontal:'center',vertical:'middle'}});w.getRow(row).height=22};
+  let r=11+L.length;const S=(row,a,b,v,o)=>{w.mergeCells(row,a,row,b);Object.assign(w.getCell(row,a),{value:v||null,font:F({size:11,...o}),alignment:{horizontal:'center',vertical:'middle'}});w.getRow(row).height=22};
   S(r,20,n,today.l);S(r+1,20,n,today.s);S(r+2,2,10,c.info.ptitle||'នាយកសាលា',{bold:true});S(r+2,20,n,'គ្រូបន្ទុកថ្នាក់',{bold:true});S(r+6,2,10,c.info.principal,{bold:true});S(r+6,20,n,c.info.teacher,{bold:true});
   return new Blob([await z.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
@@ -400,14 +417,14 @@ async function kit(W,H){
 }
 async function pdf(){
   const{c,L,line,today}=meta(),W=420,H=297,M=8,{text,rect,blank,push,done,T}=await kit(W,H);
-  const no=8,sum=PC.reduce((a,p)=>a+p[3],no),K=(W-2*M)/sum,cw=[no,...PC.map(p=>p[3])].map(x=>x*K),cx=cw.reduce((a,w)=>[...a,a.at(-1)+w],[M]);
+  const top=50,no=8,sum=PC.reduce((a,p)=>a+p[3],no),K=(W-2*M)/sum,cw=[no,...PC.map(p=>p[3])].map(x=>x*K),cx=cw.reduce((a,w)=>[...a,a.at(-1)+w],[M]);
   const head=y=>{const P={b:true,col:'#fff',s:2.7},C0='#0078a4';rect(cx[0],y,cw[0],14,C0);text('ល.រ',cx[0],y,cw[0],14,P);let k=1;
     for(const G of groups()){const n=G.c.length,w=cx[k+n]-cx[k];if(n===1){rect(cx[k],y,w,14,C0);text(G.n,cx[k],y,w,14,P)}else{rect(cx[k],y,w,7,C0);text(G.n,cx[k],y,w,7,P);for(let i=0;i<n;i++){if(!G.c[i][2])continue;const two=G.c[i+1]&&!G.c[i+1][2]?2:1,v=cx[k+i+two]-cx[k+i];rect(cx[k+i],y+7,v,7,C0);text(G.c[i][2],cx[k+i],y+7,v,7,P)}}k+=n}return y+14};
   const rh=7.3,SG=42;let i=0,pg=0,sgn=false;const slots=[];
-  {let n=L.length,y=M+27+14;while(true){const room=Math.floor((H-10-y)/rh),t=Math.min(n,room);slots.push(t);n-=t;y+=t*rh;if(!n){if(y+SG>H-8)slots.push(0);break}y=M+14}}
+  {let n=L.length,y=M+top+14;while(true){const room=Math.floor((H-10-y)/rh),t=Math.min(n,room);slots.push(t);n-=t;y+=t*rh;if(!n){if(y+SG>H-8)slots.push(0);break}y=M+14}}
   for(const t of slots){
     blank();let y=M;
-    if(!pg){text('បញ្ជីប្រវត្តិរូបសិស្ស',M,y,W-2*M,14,{s:6.4,f:T,col:'#005a7d'});text([c.info.school,...line].filter(Boolean).join('      '),M,y+15,W-2*M,8,{s:3.8,b:true});y+=27}
+    if(!pg){leadPdf({text,T},c,W,M,y,7.4,4.8);text('បញ្ជីប្រវត្តិរូបសិស្ស',M,y+25,W-2*M,13,{s:6.4,f:T,col:'#005a7d'});text(line.join('      '),M,y+39,W-2*M,8,{s:3.8,b:true});y+=top}
     if(t||!pg){y=head(y);for(let r=0;r<t;r++,i++,y+=rh){const s=L[i];[i+1,...PC.map(p=>pshow(s,p[0]))].forEach((v,j)=>{if(!joined(j-1))rect(cx[j],y,cw[j]+(joined(j)?cw[j+1]:0),rh,i%2?'#eaf5fa':'#fff');text(v,cx[j],y,cw[j],rh,{al:j>1&&j<6?'left':'center'})})}}
     pg++;
     if(pg===slots.length){y+=4;const R=W-M-130,l=M+10;text(today.l,R,y,130,6,{s:3.5});text(today.s,R,y+6,130,6,{s:3.5});text(c.info.ptitle||'នាយកសាលា',l,y+12,110,7,{s:3.8,b:true});text('គ្រូបន្ទុកថ្នាក់',R,y+12,130,7,{s:3.8,b:true});text(c.info.principal,l,y+31,110,7,{s:3.8,b:true});text(c.info.teacher,R,y+31,130,7,{s:3.8,b:true})}
@@ -427,13 +444,12 @@ function docDate(c){const a=c.dates.doc;return a?.l||a?.s?a:dayText(ymd(new Date
 /* col: h ចំណងជើង, sub ចំណងជើងរង, join ភ្ជាប់នឹងជួរមុន, w ទទឹង mm, v តម្លៃ, ed វាយបាន, bk សៀវភៅ */
 function doc_(k){
   const c=C(),L=[...studs.values()].sort((a,b)=>a.no-b.no),N=L.length,F=L.filter(s=>s.sex==='ស').length,I=c.info,D=docDate(c),dot='................';
-  const city=I.district?(/^(ក្រុង|ស្រុក|ខណ្ឌ)/.test(I.district)?'':'ក្រុង')+I.district:dot,school=I.school||dot;
   const lng=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v);return m?`${+m[3]} ${YEAR[m[2]-1]} ${m[1]}`:v},sl=v=>dmy(v).replace(/-/g,' / '),ds=v=>dmy(v).replace(/-/g,' - ');
   const no=o=>({h:'ល.រ',w:8,v:(s,i)=>i+1,o}),nm=(h,o,a,b)=>[{h,w:a,al:'left',v:s=>pval(s,'ln'),o},{join:1,w:b,al:'left',v:s=>pval(s,'fn'),o}],sx=o=>({h:'ភេទ',w:8,v:s=>s.sex,o});
   const T=t=>({t,m:1}),teach=[D.l,D.s,T('គ្រូទទួលបន្ទុកថ្នាក់'),'','','',I.teacher||''];
   const seen=(t,x)=>['បានឃើញ និងឯកភាព','ថ្ងៃ...............ខែ..............ឆ្នាំ................ព.ស.២៥៧...',`${x||dot}, ថ្ងៃទី.........ខែ..............ឆ្នាំ២០២...`,T(t)];
   const count=`បញ្ឈប់បញ្ជីត្រឹមលេខរៀងទី ${kh(N)}        សិស្សសរុបមាន ${kh(N)} នាក់   ស្រី ${kh(F)} នាក់`;
-  const base={c,L,rows:N,at:(o,r)=>r,left:[city,school],min:3.85,W:210,H:297};
+  const base={c,L,rows:N,at:(o,r)=>r,min:3.85,W:210,H:297};
   const cls=c.name,yr=c.year;
   if(k==='list')return{...base,name:'បញ្ជីរាយនាមសិស្ស ១០-១២',title:[`បញ្ជីរាយនាមសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ${yr}`],two:1,count,
     cols:[no(),...nm('គោត្តនាម-នាម',0,15,23),sx(),{h:'ថ្ងៃខែឆ្នាំកំណើត',w:26,v:s=>lng(pval(s,'dob'))},...[['ed','សម័យប្រឡង',25],['ec','មណ្ឌល',32],['er','បន្ទប់',13],['es','លេខតុ',13]].map(([f,t,w])=>({h:'ប្រឡងសញ្ញាបត្រមធ្យមសិក្សាបឋមភូមិ',sub:t,w,v:s=>f==='ed'?ds(pval(s,f)):pval(s,f)})),{h:'ផ្សេងៗ',w:23,ed:'nt',v:s=>s.p?.nt||''}],
@@ -443,7 +459,7 @@ function doc_(k){
   if(k==='par')return{...base,name:'បញ្ជីរាយនាមអាណាព្យាបាល',title:[`បញ្ជីរាយនាមអាណាព្យាបាលសិស្សថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ${yr}`],two:1,count,
     cols:[no(),...nm('គោត្តនាម-នាម',0,15,23),sx(),{h:'ឈ្មោះអាណាព្យាបាលសិស្ស (Telegram)',w:46,ed:'tn',v:s=>s.p?.tn||''},{h:'លេខទូរសព្ទ',sub:'Telegram',w:25,ed:'tp',v:s=>s.p?.tp||''},{h:'លេខទូរសព្ទ',sub:'ឪពុក',w:25,v:s=>pval(s,'pf')},{h:'លេខទូរសព្ទ',sub:'ម្ដាយ',w:25,v:s=>pval(s,'pm')},{h:'ផ្សេងៗ',w:20,ed:'pn',v:s=>s.p?.pn||''}],
     foot:[[...seen('នាយកវិទ្យាល័យ',I.province),'','','',I.principal||''],teach]};
-  return{...base,name:'បញ្ជីខ្ចីសៀវភៅ',W:297,H:210,min:5,max:6.6,left:[city,'ការិយាល័យអប់រំ យុវជន និងកីឡា',school,`ថ្នាក់ទី ${cls}`],title:['តារាងសិស្សខ្ចីសៀវភៅ',`ឆ្នាំសិក្សា ៖ ${yr}`],two:1,
+  return{...base,name:'បញ្ជីខ្ចីសៀវភៅ',W:297,H:210,min:5,max:6.6,title:[`តារាងសិស្សខ្ចីសៀវភៅ ថ្នាក់ទី ${cls}`,`ឆ្នាំសិក្សា ៖ ${yr}`],two:1,
     cols:[no(),...nm('គោត្តនាម នាមសិស្ស',0,19,27),...BOOKS.map(([b,t])=>({h:t,sub:b,w:13.6,bk:b,v:s=>books(s).has(b)?'✓':''})),{h:'ហត្ថលេខា',w:26,v:()=>''}],
     total:['សរុប',...BOOKS.map(([b])=>L.filter(s=>books(s).has(b)).length)],
     foot:[['','បានឃើញ និងឯកភាព',T('នាយក'),'','','',I.principal||''],[`ធ្វើនៅ${I.commune||dot} , ថ្ងៃទី.........ខែ..............ឆ្នាំ២០.......`,'',T('គ្រូទទួលបន្ទុកថ្នាក់'),'','','',I.teacher||'']]};
@@ -461,14 +477,14 @@ function docs(c){
   const s=JSON.stringify([cid,dk,loadedStuds,c.name,c.year,c.info,c.dates.doc,[...studs.values()].map(x=>[x.id,x.no,x.name,x.sex,x.p])]);
   $('d-x').disabled=$('d-pdf').disabled=!studs.size;if($('d-date')!==document.activeElement)$('d-date').value=c.dates.doc?.d||ymd(new Date());
   if(s===dsig||(dsig&&$('paper').contains(document.activeElement)&&document.activeElement.matches('input')))return;dsig=s;
-  const need=[['school','ឈ្មោះសាលា'],['district','ស្រុក/ក្រុង'],['commune','ឃុំ'],['teacher','ឈ្មោះគ្រូ']].filter(x=>!c.info[x[0]]).map(x=>x[1]);
+  const need=[['school','ឈ្មោះសាលា'],['province','ខេត្ត'],['commune','ឃុំ'],['teacher','ឈ្មោះគ្រូ']].filter(x=>!c.info[x[0]]).map(x=>x[1]);
   $('d-need').hidden=!need.length;$('d-need').firstChild.textContent=`នៅខ្វះ ${need.join(', ')} លើឯកសារ។ `;
   $('d-hint').textContent=dk==='book'?'ចុចក្នុងប្រអប់ ដើម្បីដាក់ ឬដកសញ្ញាធីក។ ចុចឈ្មោះសៀវភៅ ដើម្បីធីកសិស្សទាំងអស់ម្ដង។':dk==='par'?'វាយឈ្មោះ និងលេខ Telegram អាណាព្យាបាល ផ្ទាល់ក្នុងតារាង។ លេខឪពុកម្ដាយយកពីប្រវត្តិរូប។':dk==='list'?'ជួរ «ផ្សេងៗ» វាយផ្ទាល់បាន។ ព័ត៌មានផ្សេងទៀតយកពីប្រវត្តិរូបសិស្ស។':'ទិន្នន័យទាំងអស់យកពីប្រវត្តិរូបសិស្ស។';
   if(!studs.size){$('paper').innerHTML=`<p style="padding:40px;text-align:center">${loadedStuds?'មិនទាន់មានសិស្សទេ។':'កំពុងបើកបញ្ជីសិស្ស…'}</p>`;return}
   const d=doc_(dk),H=heads(d),sum=d.cols.reduce((a,k)=>a+k.w,0),th=r=>H.filter(h=>h.r===r).map(h=>`<th colspan="${h.n}" rowspan="${h.rs}">${h.bk?`<button data-all="${h.bk}">${e(h.t)}</button>`:e(h.t)}</th>`).join('');
   const ln=l=>typeof l==='object'?`<p class="mu">${e(l.t)}</p>`:`<p>${e(l)}</p>`;
   $('paper').className=d.W>d.H?'wide':'';
-  $('paper').innerHTML=`<div class="ph"><p class="mu">ព្រះរាជាណាចក្រកម្ពុជា</p><p class="mu">ជាតិ សាសនា ព្រះមហាក្សត្រ</p><div class="orn"></div><div class="lf">${d.left.map(x=>`<p class="mu">${e(x)}</p>`).join('')}</div>${d.title.map(x=>`<p class="mu tt">${e(x)}</p>`).join('')}</div>
+  $('paper').innerHTML=`<div class="ph">${leadHtml(c)}${d.title.map(x=>`<p class="mu tt">${e(x)}</p>`).join('')}</div>
   <table><colgroup>${d.cols.map(k=>`<col style="width:${k.w/sum*100}%">`).join('')}</colgroup><thead><tr>${th(0)}</tr>${d.two?`<tr>${th(1)}</tr>`:''}</thead><tbody>${Array.from({length:d.rows},(_,r)=>`<tr>${d.cols.map((k,j)=>{const s=d.L[d.at(k.o||0,r)],v=cellv(d,k,r);
     return k.bk?`<td class="bk"><button data-bk="${k.bk}" data-s="${e(s.id)}" aria-pressed="${!!v}" aria-label="${e(s.name+' '+k.h)}">${v}</button></td>`:k.ed?`<td class="ed"><input data-ed="${k.ed}" data-s="${e(s.id)}" value="${e(v)}" maxlength="80" aria-label="${e(s.name+' '+(k.sub||k.h))}"></td>`:`<td class="${k.al?'l':''}${k.join?' j':d.cols[j+1]?.join?' pj':''}">${e(v)}</td>`}).join('')}</tr>`).join('')}</tbody>${d.total?`<tfoot><tr><td colspan="3">${d.total[0]}</td>${d.total.slice(1).map((n,i)=>`<td data-tot="${BOOKS[i][0]}">${n}</td>`).join('')}<td></td></tr></tfoot>`:''}</table>
   ${d.count?`<p class="ct">${e(d.count)}</p>`:''}<div class="pf">${d.foot.map(f=>`<div>${f.map(ln).join('')}</div>`).join('')}</div>`;
@@ -484,15 +500,14 @@ function paperClick(v){
 const FH=4.4,footH=d=>(d.count?6:0)+Math.max(...d.foot.map(f=>f.length))*FH+3;
 async function docPdf(){
   const d=doc_(dk),{W,H}=d,M=8,{g,q,T,text,rect,blank,tick,push,done}=await kit(W,H),K=(W-2*M)/d.cols.reduce((a,k)=>a+k.w,0),cw=d.cols.map(k=>k.w*K),cx=cw.reduce((a,w)=>[...a,a.at(-1)+w],[M]);
-  const hh=d.two?11:9,top=12+d.left.length*5.5+d.title.length*6.5+2,fh=footH(d),tot=d.total?6.5:0,bot=H-9;
+  const hh=d.two?11:9,top=23+d.title.length*6.5+2,fh=footH(d),tot=d.total?6.5:0,bot=H-9;
   const plan=rh=>{const a=[];let n=d.rows,y=M-2+top+hh;for(;;){const t=Math.min(n,Math.max(0,Math.floor((bot-y)/rh+1e-6)));a.push(t);n-=t;y+=t*rh;if(!n){if(y+tot+fh>bot)a.push(0);return a}y=M+hh}};
   let rh=d.min;const np=plan(rh).length;while(rh+.05<=(d.max||6.2)&&plan(rh+.05).length===np)rh+=.05;const slots=plan(rh);
   const head=y=>{for(const h of heads(d)){const x=cx[h.x],w=cx[h.x+h.n]-x,u=hh/(d.two?2:1),b=u*h.rs;rect(x,y+h.r*u,w,b,'#d9edf5');text(h.t,x,y+h.r*u,w,b,{b:true,s:2.8})}return y+hh};
-  const orn=(y)=>{const X=W/2;g.strokeStyle=g.fillStyle='#10222c';g.lineWidth=.3*q;for(const s of[-1,1]){g.beginPath();g.moveTo((X+s*3)*q,y*q);g.lineTo((X+s*15)*q,y*q);g.stroke()}for(const[o,z]of[[0,1.7],[-4.5,.9],[4.5,.9]]){g.beginPath();g.moveTo((X+o)*q,(y-z)*q);g.lineTo((X+o+z)*q,y*q);g.lineTo((X+o)*q,(y+z)*q);g.lineTo((X+o-z)*q,y*q);g.fill()}};
   let r=0;
   for(let p=0;p<slots.length;p++){
     blank();let y=p?M:M-2;
-    if(!p){text('ព្រះរាជាណាចក្រកម្ពុជា',M,y,W-2*M,6,{s:3.9,f:T});text('ជាតិ សាសនា ព្រះមហាក្សត្រ',M,y+6,W-2*M,6,{s:3.7,f:T});orn(y+15);d.left.forEach((t,i)=>text(t,M,y+12+i*5.5,95,5.5,{s:3.3,f:T,al:'left'}));y+=12+d.left.length*5.5;d.title.forEach((t,i)=>text(t,M,y+i*6.5,W-2*M,6.5,{s:i?3.7:4.1,f:T}));y+=d.title.length*6.5+2}
+    if(!p){leadPdf({text,T},d.c,W,M,y,5.9);y+=23;d.title.forEach((t,i)=>text(t,M,y+i*6.5,W-2*M,6.5,{s:i?3.7:4.1,f:T}));y+=d.title.length*6.5+2}
     if(slots[p]||!p)y=head(y);
     for(let i=0;i<slots[p];i++,r++,y+=rh)d.cols.forEach((k,j)=>{if(!k.join)rect(cx[j],y,cw[j]+(d.cols[j+1]?.join?cw[j+1]:0),rh);const v=cellv(d,k,r);k.bk?v&&tick(cx[j],y,cw[j],rh):text(v,cx[j],y,cw[j],rh,{al:k.al||'center',s:Math.min(3.1,rh*.64)})});
     if(p===slots.length-1){
@@ -510,8 +525,7 @@ async function docXlsx(){
   const F=(o={})=>({name:'Khmer OS Battambang',size:10,...o}),MU={name:'Khmer OS Muol Light',size:10},mid={horizontal:'center',vertical:'middle',wrapText:true},ln={style:'thin'},box={top:ln,left:ln,bottom:ln,right:ln};
   const w=z.addWorksheet(d.name.slice(0,31));w.columns=d.cols.map(k=>({width:Math.max(5,k.w*.56)}));let r=1;
   const line=(a,b,v,o={})=>{w.mergeCells(r,a,r,b);Object.assign(w.getCell(r,a),{value:v||null,font:o.m?MU:F(o.f),alignment:{horizontal:o.al||'center',vertical:'middle'}})};
-  for(const t of['ព្រះរាជាណាចក្រកម្ពុជា','ជាតិ សាសនា ព្រះមហាក្សត្រ']){line(1,n,t,{m:1});w.getRow(r++).height=21}
-  const half=Math.ceil(n/2)-1;d.left.forEach((t,i)=>{line(1,half,t,{m:1,al:'left'});if(!i)line(half+1,half+2,'── ◆ ──');w.getRow(r++).height=21});
+  leadXlsx(w,d.c,n);r=5;
   for(const t of d.title){line(1,n,t,{m:1});w.getRow(r++).height=21}
   const h0=r,R=d.two?2:1;for(const h of heads(d)){const a=h0+h.r;if(h.n>1||h.rs>1)w.mergeCells(a,h.x+1,a+h.rs-1,h.x+h.n);w.getCell(a,h.x+1).value=h.t}
   for(let i=0;i<R;i++){w.getRow(h0+i).height=i||!land?27:36;for(let j=1;j<=n;j++)Object.assign(w.getCell(h0+i,j),{font:F({bold:true}),alignment:mid,border:box,fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FFD9EDF5'}}})}
@@ -623,19 +637,19 @@ async function scoreFile(f){
 }
 /* ទាញយក A3 បញ្ឈរ តាមគំរូ */
 function sheetA(){
-  const c=C(),p=aper(c).find(x=>x.id===ap),A=calc(c,ap),I=c.info,d='................',n2=t=>t[0];
-  return{c,p,A,title:atitle(c,p),left:[I.province?(/^(ខេត្ត|រាជធានី)/.test(I.province)?'':'ខេត្ត')+I.province:d,'មន្ទីរអប់រំ យុវជន និងកីឡា',I.school||d],
+  const c=C(),p=aper(c).find(x=>x.id===ap),A=calc(c,ap);
+  return{c,p,A,title:atitle(c,p),
     sumL:[['ចំនួនសិស្ស'],['សរុប',A.all[0]],['ស្រី',A.all[1]],['ជាប់មធ្យមភាគ'],['សរុប',A.pass[0]],['ស្រី',A.pass[1]],['ធ្លាក់មធ្យមភាគ'],['សរុប',A.fail[0]],['ស្រី',A.fail[1]],['បោះបង់'],['សរុប',A.quit[0]],['ស្រី',A.quit[1]]],
     sumR:[['និទ្ទេសរួម','សរុប','ស្រី'],...LET.map((l,i)=>['និទ្ទេស '+l,...A.gr[i]]),['និទ្ទេសរួម','សរុប','ស្រី'],...A.lv.map(l=>[l[0],...l[3]])],
     cell:r=>[r.sum==null?'':r2(r.sum),r.avg==null?'':r.avg.toFixed(2),r.k??'',...glab(c,r,'').map(x=>x.t)]};
 }
 async function allPdf(){
-  const{c,A,title,left,sumL,sumR,cell}=sheetA(),W=297,H=420,M=9,{g,q,T,text,rect,blank,push,done}=await kit(W,H),J=c.subj,N=J.length;
+  const{c,A,title,sumL,sumR,cell}=sheetA(),W=297,H=420,M=9,{g,q,T,text,rect,blank,push,done}=await kit(W,H),J=c.subj,N=J.length;
   const w0=[9,13,17,27,9,...J.map(()=>12),14,14.5,12,15.5,9],K=(W-2*M)/w0.reduce((a,b)=>a+b),cw=w0.map(x=>x*K),cx=cw.reduce((a,w)=>[...a,a.at(-1)+w],[M]),z=5+N;
   const turn=(t,x,y,w,h,o)=>{g.save();g.translate(x*q,(y+h)*q);g.rotate(-Math.PI/2);text(t,0,0,h,w,o);g.restore()};
   // អក្សរនិទ្ទេសមានពណ៌ខុសពីពាក្យខាងមុខ
   const duo=(t,l,k,x,y,w,h,s,bold)=>{t+=' ';g.font=`${bold?700:400} ${s*q}px "Battambang","Khmer OS Battambang",sans-serif`;const m=g.measureText(t).width;g.font=`700 ${s*1.15*q}px "Battambang",sans-serif`;const n=g.measureText(l).width,X=(x+w/2)*q-(m+n)/2,Y=(y+h/2)*q;g.textAlign='left';g.textBaseline='middle';g.fillStyle=GC[k];g.fillText(l,X+m,Y);g.font=`${bold?700:400} ${s*q}px "Battambang","Khmer OS Battambang",sans-serif`;g.fillStyle='#10222c';g.fillText(t,X,Y)};
-  const hh=27,top=45,sr=6.4,st=14*sr+5,bot=H-9;
+  const hh=27,top=51,sr=6.4,st=14*sr+5,bot=H-9;
   const plan=rh=>{const a=[];let n=A.L.length,y=M+top+hh;for(;;){const t=Math.min(n,Math.floor((bot-y)/rh+1e-6));a.push(t);n-=t;y+=t*rh;if(!n){if(y+st>bot)a.push(0);return a}y=M+hh}};
   // ជួរសិស្សខ្ពស់ពី 7.8 ដល់ 9 mm ហើយបន្តទៅសន្លឹកបន្ទាប់តាមចំនួនសិស្ស
   let rh=7.8;const np=plan(rh).length;while(rh+.05<=9&&plan(rh+.05).length===np)rh+=.05;const S=plan(rh);let r=0;
@@ -643,7 +657,7 @@ async function allPdf(){
   const head=y=>{const P={b:true,col:'#fff',s:3.7},B='#0078a4';[['ល.រ',0,1],['អត្តលេខ',1,1],['គោត្តនាម និង នាម',2,2],['ភេទ',4,1]].forEach(([t,i,n])=>{rect(cx[i],y,cx[i+n]-cx[i],hh,B);text(t,cx[i],y,cx[i+n]-cx[i],hh,P)});[...J.map(j=>j.n),'ពិន្ទុសរុប','មធ្យមភាគ','ចំណាត់ថ្នាក់','និទ្ទេស'].forEach((t,i)=>{const w=cw[5+i]+(i===N+3?cw[6+i]:0);rect(cx[5+i],y,w,hh,B);turn(t,cx[5+i],y,w,hh,P)});return y+hh};
   for(let p=0;p<S.length;p++){
     blank();let y=M;
-    if(!p){left.forEach((t,i)=>text(t,M,y+8+i*7.5,90,7.5,{s:3.7,f:T}));text('ព្រះរាជាណាចក្រកម្ពុជា',W-M-85,y,85,7.5,{s:4.1,f:T});text('ជាតិ សាសនា ព្រះមហាក្សត្រ',W-M-85,y+7.5,85,7.5,{s:3.9,f:T});text(title,M+70,y+19,W-2*M-140,11,{s:5.6,f:T,col:'#005a7d'});text(`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា ${c.year}`,M,y+33,W-2*M,8,{s:3.9,f:T});y+=top}
+    if(!p){leadPdf({text,T},c,W,M,y,7.3,4.4);text(title,M,y+28,W-2*M,11,{s:5.6,f:T,col:'#005a7d'});text(`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា ${c.year}`,M,y+40,W-2*M,8,{s:3.9,f:T});y+=top}
     if(S[p]||!p)y=head(y);
     for(let i=0;i<S[p];i++,r++,y+=rh){const o=A.L[r],bg=r%2?'#eef7fb':'#fff',s=4.1,v=[r+1,pval(o.s,'sid'),pval(o.s,'ln'),pval(o.s,'fn'),o.s.sex,...o.v.map(x=>x??''),...cell(o)];
       v.forEach((t,j)=>{if(j!==3)rect(cx[j],y,cw[j]+(j===2?cw[3]:0),rh,bg);text(t,cx[j],y,cw[j],rh,{s,al:j===2||j===3?'left':'center',b:j>=z,col:j===z?'#b3142a':j>z+2?GC[glab(c,o)[j-z-3].k]||'#10222c':j>z?'#0b4aa8':'#10222c'})})}
@@ -657,12 +671,12 @@ async function allPdf(){
   return done();
 }
 async function allXlsx(){
-  const X=await excel(),{c,A,title,left,sumL,sumR}=sheetA(),J=c.subj,N=J.length,z=6+N,n=z+4,wb=new X.Workbook(),w=wb.addWorksheet(title.slice(0,31),{views:[{state:'frozen',xSplit:5,ySplit:7}]});
+  const X=await excel(),{c,A,title,sumL,sumR}=sheetA(),J=c.subj,N=J.length,z=6+N,n=z+4,wb=new X.Workbook(),w=wb.addWorksheet(title.slice(0,31),{views:[{state:'frozen',xSplit:5,ySplit:7}]});
   const F=(o={})=>({name:'Khmer OS Battambang',size:11,...o}),MU=s=>({name:'Khmer OS Muol Light',size:s}),mid={horizontal:'center',vertical:'middle',wrapText:true},t0={style:'thin'},box={top:t0,left:t0,bottom:t0,right:t0},fill=a=>({type:'pattern',pattern:'solid',fgColor:{argb:a}}),lt=j=>w.getColumn(j).letter;
   w.columns=[7,9,10,16,7,...J.map(()=>7),9,10,8,11,7].map(x=>({width:x}));
   const put1=(r,a,b,v,font)=>{if(b>a)w.mergeCells(r,a,r,b);Object.assign(w.getCell(r,a),{value:v,font,alignment:mid})};
-  const ra=Math.max(z-2,6);put1(1,ra,n,'ព្រះរាជាណាចក្រកម្ពុជា',MU(12));put1(2,ra,n,'ជាតិ សាសនា ព្រះមហាក្សត្រ',MU(12));left.forEach((t,i)=>put1(i+2,1,5,t,MU(11)));put1(5,1,n,title,MU(16));put1(6,1,n,`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា ${c.year}`,MU(12));
-  for(let i=1;i<7;i++)w.getRow(i).height=i===5?36:26;
+  leadXlsx(w,c,n,12,26);put1(5,1,n,title,MU(16));put1(6,1,n,`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា ${c.year}`,MU(12));
+  w.getRow(5).height=36;w.getRow(6).height=26;
   w.mergeCells(7,3,7,4);w.mergeCells(7,n-1,7,n);['ល.រ','អត្តលេខ','គោត្តនាម និង នាម',null,'ភេទ',...J.map(j=>j.n),'ពិន្ទុសរុប','មធ្យមភាគ','ចំណាត់ថ្នាក់','និទ្ទេស',null].forEach((t,i)=>{const q=w.getCell(7,i+1);if(t)q.value=t;Object.assign(q,{font:F({bold:true,color:{argb:'FFFFFFFF'}}),border:box,fill:fill('FF0078A4'),alignment:{...mid,textRotation:i>4?90:0}})});w.getRow(7).height=92;
   const dv=w.getCell(7,n+3);w.getCell(7,n+2).value='មេគុណ';dv.value=c.div;const D=`$${lt(n+3)}$7`,a=8,b=7+A.L.length,GW=gscale(c,'w'),GL=gscale(c,'l'),R=j=>`$${lt(j)}$${a}:$${lt(j)}$${b}`;
   A.L.forEach((o,i)=>{const r=a+i,V=lt(z),Wc=lt(z+1),from=`${lt(6)}${r}:${lt(5+N)}${r}`;w.getRow(r).height=20;const sid=pval(o.s,'sid');
@@ -681,10 +695,10 @@ async function allXlsx(){
 }
 /* ---------- តារាងចំណាត់ថ្នាក់ A4៖ ២ ផ្នែក ចែកតាមចំនួនសិស្ស (៥១ នាក់ = ២៦ + ២៥) ---------- */
 function rankDoc(){
-  const{c,p,A,left}=sheetA(),I=c.info,end=r=>r.k==null?1e9:r.k;
+  const{c,p,A}=sheetA(),I=c.info,end=r=>r.k==null?1e9:r.k;
   const L=[...A.L].sort((a,b)=>end(a)-end(b)||a.s.no-b.s.no).map((r,i)=>({no:i+1,ln:pval(r.s,'ln'),fn:pval(r.s,'fn'),sex:r.s.sex,sum:r.sum==null?'':r2(r.sum),avg:r.avg==null?'':r.avg.toFixed(2),k:r.k??'',...(x=>({g:x.t,gc:GC[x.k]||'#10222c'}))(glab(c,r,'')[r.quit?0:1])}));
   const dt=c.dates[p.id]||{},pt=c.dates['p_'+p.id]||{},day='ថ្ងៃ...............ខែ..............ឆ្នាំ................ព.ស.២៥៧...',sol=`${I.commune||'................'}, ថ្ងៃទី.........ខែ..............ឆ្នាំ២០២...`;
-  return{c,p,left,L,h:Math.ceil(L.length/2),title:p.x?`ចំណាត់ថ្នាក់ប្រឡងឆមាសទី${'១២'[p.n-1]}`:`ចំណាត់ថ្នាក់ប្រចាំ${p.t}`,sub:`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា៖ ${c.year}`,
+  return{c,p,L,h:Math.ceil(L.length/2),title:p.x?`ចំណាត់ថ្នាក់ប្រឡងឆមាសទី${'១២'[p.n-1]}`:`ចំណាត់ថ្នាក់ប្រចាំ${p.t}`,sub:`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា៖ ${c.year}`,
     sl:A.gr,sr:[['សិស្សសរុបមានចំនួន',A.all],['សិស្សជាប់មធ្យមភាគចំនួន',A.pass],['សិស្សធ្លាក់មធ្យមភាគចំនួន',A.fail],['សិស្សបោះបង់ការសិក្សា',A.quit]],
     // [ជួរទី, អក្សរ, 1 = Moul]
     boss:[[1,'បានឃើញ និងឯកភាព'],[2,pt.l||day],[3,pt.s||sol],[4,I.ptitle||'នាយកសាលា',1],[8,I.principal||'']],teach:[[0,dt.l||day],[1,dt.s||sol],[2,'គ្រូទទួលបន្ទុកថ្នាក់',1],[6,I.teacher||'']]};
@@ -702,7 +716,7 @@ function rankv(c){
   needs('k-need',c);
   const d=rankDoc(),num=(a,t)=>`<b class="r">${a[0]}</b><span>នាក់</span><span>ស្រីចំនួន</span><b class="b">${pad(a[1])}</b><span>នាក់</span>`;
   const sig=f=>`<div>${Array.from({length:9},(_,i)=>{const l=f.find(x=>x[0]===i);return`<p${l?.[2]?' class="mu"':''}>${e(l?.[1]||'')}</p>`}).join('')}</div>`;
-  $('rkp').innerHTML=`<div class="top"><div>${d.left.map(t=>`<p class="mu">${e(t)}</p>`).join('')}</div><div><p class="mu">ព្រះរាជាណាចក្រកម្ពុជា</p><p class="mu">ជាតិ សាសនា ព្រះមហាក្សត្រ</p><div class="orn"></div></div></div><p class="mu tt">${e(d.title)}</p><p class="mu tt">${e(d.sub)}</p>
+  $('rkp').innerHTML=`<div class="ph">${leadHtml(c)}</div><p class="mu tt">${e(d.title)}</p><p class="mu tt">${e(d.sub)}</p>
   <table><colgroup>${[0,1].map(()=>[7,15,20,8,13,13,11,10].map(w=>`<col style="width:${w/1.94}%">`).join('')).join('')}</colgroup><thead><tr>${[0,1].map(()=>RH.map((t,i)=>`<th${i===1?' colspan="2"':''}>${t}</th>`).join('')).join('')}</tr></thead><tbody>${Array.from({length:d.h},(_,i)=>`<tr>${rside(d,i).map(o=>rcell(o).map((v,j)=>`<td class="k${j}"${j===7&&o?` style="color:${o.gc}"`:''}>${e(v)}</td>`).join('')).join('')}</tr>`).join('')}</tbody></table>
   <div class="st"><div>${d.sl.map((a,i)=>`<p><span>សិស្សនិទ្ទេស <b style="color:${GC[i]}">${LET[i]}</b> មានចំនួន</span>${num(a)}</p>`).join('')}</div><div>${d.sr.map(([t,a])=>`<p><span>${t}</span>${num(a)}</p>`).join('')}</div></div><div class="pf">${sig(d.boss)}${sig(d.teach)}</div>`;
 }
@@ -716,9 +730,7 @@ async function rankPdf(){
   let r=0;
   for(let p=0;p<slots.length;p++){
     blank();let y=M;
-    if(!p){const o={s:3.7,f:T,col:BL};text('ព្រះរាជាណាចក្រកម្ពុជា',W-M-75,y,75,6.5,o);text('ជាតិ សាសនា ព្រះមហាក្សត្រ',W-M-75,y+6.5,75,6.5,o);
-      const X=W-M-37.5,Y=y+16;g.strokeStyle=g.fillStyle='#ff0000';g.lineWidth=.3*q;for(const s of[-1,1]){g.beginPath();g.moveTo((X+s*3)*q,Y*q);g.lineTo((X+s*14)*q,Y*q);g.stroke()}g.beginPath();g.moveTo(X*q,(Y-1.6)*q);g.lineTo((X+1.6)*q,Y*q);g.lineTo(X*q,(Y+1.6)*q);g.lineTo((X-1.6)*q,Y*q);g.fill();
-      d.left.forEach((t,i)=>text(t,M,y+5+i*6.2,80,6.2,{s:3.4,f:T,col:BL}));text(d.title,M,y+25,W-2*M,8,{s:4.3,f:T,col:BL});text(d.sub,M,y+33,W-2*M,7,{s:3.6,f:T,col:BL});y=top}
+    if(!p){leadPdf({text,T},d.c,W,M,y,6.4);text(d.title,M,y+25,W-2*M,8,{s:4.3,f:T,col:BL});text(d.sub,M,y+33,W-2*M,7,{s:3.6,f:T,col:BL});y=top}
     if(slots[p]||!p){for(const x of[M,M+hw])RH.forEach((t,i)=>{const a=i>1?i+1:i,b=i?i+2:1;rect(x+cx[a],y,cx[b]-cx[a],hh,HF);text(t,x+cx[a],y,cx[b]-cx[a],hh,{s:i===1?3:2.6,f:T})});y+=hh}
     for(let i=0;i<slots[p];i++,r++,y+=rh)rside(d,r).forEach((o,z)=>rcell(o).forEach((v,j)=>{const x=M+z*hw+cx[j];if(j!==2)rect(x,y,cw[j]+(j===1?cw[2]:0),rh,j?undefined:HF);text(v,x,y,cw[j],rh,{s:Math.min(3.3,rh*.6),al:j===1||j===2?'left':'center',b:j>5,col:j===7&&o?o.gc:j===6?'#ff0000':'#10222c'})}));
     if(p===slots.length-1){y+=2;
@@ -735,8 +747,8 @@ async function rankXlsx(){
   const F=(o={})=>({name:'Khmer OS Battambang',size:9,...o}),MU=(s,c)=>({name:'Khmer OS Muol Light',size:s,...(c?{color:{argb:c}}:{})}),t0={style:'thin'},box={top:t0,left:t0,bottom:t0,right:t0},HF={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9E2F3'}};
   w.columns=[0,1].flatMap(()=>[4.5,9,11,5,8,8,7,7]).map(x=>({width:x}));
   const at=(r,a,b,v,font,al='center')=>{if(b>a)w.mergeCells(r,a,r,b);Object.assign(w.getCell(r,a),{value:v===''?null:v,font,alignment:{horizontal:al,vertical:'middle',shrinkToFit:true}})};
-  at(1,10,16,'ព្រះរាជាណាចក្រកម្ពុជា',MU(11,BLU));at(2,10,16,'ជាតិ សាសនា ព្រះមហាក្សត្រ',MU(11,BLU));at(3,10,16,'── ◆ ──',F({color:{argb:RED}}));d.left.forEach((t,i)=>at(i+2,1,7,t,MU(10,BLU)));
-  at(5,1,16,d.title,MU(12,BLU));at(6,1,16,d.sub,MU(10,BLU));for(let i=1;i<7;i++)w.getRow(i).height=i===5?26:21;
+  leadXlsx(w,d.c,16);
+  at(5,1,16,d.title,MU(12,BLU));at(6,1,16,d.sub,MU(10,BLU));w.getRow(5).height=26;w.getRow(6).height=21;
   for(const o of[0,8]){w.mergeCells(7,o+2,7,o+3);RH.forEach((t,i)=>w.getCell(7,o+(i>1?i+2:i+1)).value=t);for(let j=1;j<9;j++)Object.assign(w.getCell(7,o+j),{font:MU(8),fill:HF,border:box,alignment:{horizontal:'center',vertical:'middle',shrinkToFit:true}})}w.getRow(7).height=22;
   for(let i=0;i<d.h;i++){const r=8+i;w.getRow(r).height=18;rside(d,i).forEach((o,s)=>rcell(o).forEach((v,j)=>{const q=w.getCell(r,s*8+j+1);Object.assign(q,{value:v===''?null:j===5?+v:v,font:F(j>5?{bold:true,color:{argb:j===7&&o?'FF'+o.gc.slice(1).toUpperCase():RED}}:{}),border:{top:t0,bottom:t0,...(j===2?{}:{left:t0}),...(j===1?{}:{right:t0})},alignment:{horizontal:j===1||j===2?'left':'center',vertical:'middle',shrinkToFit:true}});if(j===5)q.numFmt='0.00';if(!j)q.fill=HF}))}
   let r=8+d.h;const nums=(a,o)=>{at(r,o+4,o+4,a[0],F({bold:true,color:{argb:RED}}));at(r,o+5,o+5,'នាក់',F(),'left');at(r,o+6,o+6,'ស្រីចំនួន',F());at(r,o+7,o+7,a[1],F({bold:true,color:{argb:BLU}}));w.getCell(r,o+7).numFmt='0#';at(r,o+8,o+8,'នាក់',F(),'left')};
@@ -752,9 +764,9 @@ let hk=Math.min(4,Math.max(0,+ls('hk')||0)),hsig='',hrun=0,hbox=[];const himg=ne
 const hphoto=id=>new Promise(ok=>{const u=ls('ph-'+id);if(!u)return ok(null);const h=himg.get(id);if(h?.src===u)return ok(h);const i=new Image();i.onload=()=>{himg.set(id,i);ok(i)};i.onerror=()=>ok(null);i.src=u});
 const hrat=(s,id)=>{const a=String(s.p?.['h_'+id]||'').split('|');return HL.map((_,i)=>HV.includes(a[i])?a[i]:'ល្អ')};
 function honorDoc(){
-  const{c,p,A,left}=sheetA(),d=rankDoc(),on=A.L.filter(r=>r.k!=null).sort((a,b)=>a.k-b.k||a.s.no-b.s.no);
+  const{c,p,A}=sheetA(),d=rankDoc(),on=A.L.filter(r=>r.k!=null).sort((a,b)=>a.k-b.k||a.s.no-b.s.no);
   const line=(f,i)=>f.find(x=>x[0]===i)?.[1]||'';
-  return{c,p,left,top:on.slice(0,5).map(r=>({id:r.s.id,name:(pval(r.s,'ln')+'  '+pval(r.s,'fn')).trim(),k:r.k,v:hrat(r.s,p.id)})),tie:on[5]&&on[5].k===on[4].k?on.filter(r=>r.k===on[4].k).length:0,
+  return{c,p,left:lead(c),top:on.slice(0,5).map(r=>({id:r.s.id,name:(pval(r.s,'ln')+'  '+pval(r.s,'fn')).trim(),k:r.k,v:hrat(r.s,p.id)})),tie:on[5]&&on[5].k===on[4].k?on.filter(r=>r.k===on[4].k).length:0,
     when:p.x?`ប្រឡងឆមាសទី${'១២'[p.n-1]}`:`ប្រចាំ${p.t}`,cls:`ថ្នាក់ទី ${c.name}`,year:`ឆ្នាំសិក្សា ${c.year}`,
     boss:[1,2,3,4,8].map(i=>line(d.boss,i)),teach:[0,1,2,6].map(i=>line(d.teach,i))};
 }
@@ -774,7 +786,7 @@ function hbPen(k,W,H,d,pic){
     else{const X=x+w/2,m=Math.min(w,h);circ(X,y+h*.42,m*.19);fill(fg);g.beginPath();g.ellipse(X,y+h*.42+m*.62,m*.36,m*.37,0,0,7);fill(fg)}g.restore()};
   const rate=(s,x,y,w,o)=>{const c=w/3;HL.forEach((t,i)=>{const X=x-w/2+c*(i+.5);tx(t,X,y,o.s||2.7,{col:o.lab,max:c-.8});tx(s.v[i],X,y+(o.g||4.6),(o.s||2.7)*1.16,{col:o.val,b:true,max:c-.8});if(i&&o.ln){g.beginPath();g.moveTo(x-w/2+c*i,y-1.6);g.lineTo(x-w/2+c*i,y+(o.g||4.6)+1.6);stroke(o.ln,.2)}})};
   const orn=(x,y,c)=>{for(const s of[-1,1]){g.beginPath();g.moveTo(x+s*3,y);g.lineTo(x+s*14,y);stroke(c,.3)}g.beginPath();g.moveTo(x,y-1.5);g.lineTo(x+1.5,y);g.lineTo(x,y+1.5);g.lineTo(x-1.5,y);fill(c)};
-  const head=(y,m,cl,cr=cl,co=cr,s=3.5)=>{d.left.forEach((t,i)=>tx(t,m+33,y+4+i*6,s,{f:1,col:cl,max:68}));tx('ព្រះរាជាណាចក្រកម្ពុជា',W-m-32,y,s+.3,{f:1,col:cr});tx('ជាតិ សាសនា ព្រះមហាក្សត្រ',W-m-32,y+6.4,s+.3,{f:1,col:cr});orn(W-m-32,y+12.6,co)};
+  const head=(y,m,cl,cr=cl,s=3.6)=>{KH2.forEach((t,i)=>tx(t,W/2,y+i*6.4,s+.5-i*.2,{f:1,col:cr}));d.left.forEach((t,i)=>tx(t,m,y+13.4+i*6.2,s,{f:1,col:cl,al:'left',max:W/2-m}))};
   const sign=(y,x0,x1,col='#10222c',tc=col)=>{const w=(x1-x0)/2,L=4.7,a=x0+w/2,b=x1-w/2,o={col,max:w-3};[0,1,2].forEach(i=>tx(d.boss[i],a,y+i*L,2.9,o));tx(d.boss[3],a,y+3.1*L,3.2,{f:1,col:tc,max:w-3});tx(d.boss[4],a,y+6.9*L,3.3,{col,b:true});[0,1].forEach(i=>tx(d.teach[i],b,y+i*L,2.9,o));tx(d.teach[2],b,y+2.1*L,3.2,{f:1,col:tc});tx(d.teach[3],b,y+6.9*L,3.3,{col,b:true})};
   const hit=(s,x,y,w,h)=>box.push([s.id,x/W,y/H,w/W,h/H]);
   return{g,W,H,d,tx,grad,rr,circ,fill,stroke,petal,lotus,medal,face,rate,orn,head,sign,hit,box};
@@ -787,7 +799,7 @@ function hbKbach(z){
   for(const[len,f]of[[W-2*m-2*b,(t)=>[[m+b+t,m+b-1,0],[m+b+t,H-m-b+1,Math.PI]]],[H-2*m-2*b,(t)=>[[m+b-1,m+b+t,-Math.PI/2],[W-m-b+1,m+b+t,Math.PI/2]]]]){const u=step(len);for(let t=u/2;t<len;t+=u)for(const[x,y,a]of f(t)){petal(x,y,7,6.6,a,G);petal(x,y,5,4,a,R);petal(x,y,3.2,2.2,a,GL)}}
   for(const[x,y]of[[m+b/2,m+b/2],[W-m-b/2,m+b/2],[m+b/2,H-m-b/2],[W-m-b/2,H-m-b/2]]){g.fillStyle=R;g.fillRect(x-4.5,y-4.5,9,9);for(let i=0;i<8;i++)petal(x,y,4.2,3,i*Math.PI/4,i%2?GL:G)}
   rr(m+b,m+b,W-2*m-2*b,H-2*m-2*b,0);fill('#fff');stroke(gold(0,0,W,H),1.1);rr(m+b+1.8,m+b+1.8,W-2*m-2*b-3.6,H-2*m-2*b-3.6,0);stroke(G,.25);
-  head(23,18,R,R,G);tx('តារាងកិត្តិយស',W/2,53,12.5,{f:1,col:R});tx(`${d.when}     ${d.cls}     ${d.year}`,W/2,66,4,{f:1,col:'#9a6a00',max:160});
+  head(22,20,R);tx('តារាងកិត្តិយស',W/2,55.5,11.5,{f:1,col:R});tx(`${d.when}     ${d.cls}     ${d.year}`,W/2,67.5,4,{f:1,col:'#9a6a00',max:160});
   const P=[[105,76,34,44],[48,97,28,36],[162,97,28,36],[74,170,28,36],[136,170,28,36]];
   d.top.forEach((s,i)=>{const[x,y,w,h]=P[i],cy=y+h/2,el=(k)=>()=>{g.beginPath();g.ellipse(x,cy,w/2+k,h/2+k,0,0,7)};
     for(const t of[1,-1]){g.save();g.translate(x,cy);g.scale(t,1);for(let j=0;j<9;j++){const o=Math.PI/2+.35+j*.235;petal(Math.cos(o)*(w/2+3.3),Math.sin(o)*(h/2+3.3),i?4.6:5.6,i?2.5:3,o+Math.PI*1.5-.55+Math.PI,j%2?G:'#b98512')}g.restore()}
@@ -804,7 +816,7 @@ function hbPodium(z){
   const u=g.createRadialGradient(X,Y,5,X,Y,62);u.addColorStop(0,'rgba(255,226,120,.75)');u.addColorStop(1,'rgba(255,226,120,0)');g.fillStyle=u;g.fillRect(0,0,W,F);
   let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*120,c=['#ffd23f','#ffffff','#ff5d8f','#58e0c0'][i%4];if(Math.abs(x-X)<80&&y<52||y<34&&(x<82||x>W-82))continue;g.save();g.translate(x,y);g.rotate(rnd()*3);g.fillStyle=c;g.fillRect(-.9,-.45,1.8,.9);g.restore()}
   g.restore();
-  head(11,9,'#fff','#fff','#ffd23f',3.3);tx('តារាងកិត្តិយស',X,20,12,{f:1,col:'#ffd84d'});tx(d.when,X,33,4.6,{f:1,col:'#fff'});tx(`${d.cls}     ${d.year}`,X,41,3.7,{f:1,col:'#dbe8ff',max:100});
+  head(8,9,'#fff','#fff',3.4);tx('តារាងកិត្តិយស',X,28,10,{f:1,col:'#ffd84d'});tx(d.when,X,39.5,4.4,{f:1,col:'#fff'});tx(`${d.cls}     ${d.year}`,X,47,3.7,{f:1,col:'#dbe8ff',max:100});
   const P=[[148.5,54,108,20],[95.5,52,118,17],[201.5,52,122,17],[43.5,50,129,15.5],[253.5,50,129,15.5]],C=[['#ffe98a','#f0ac12'],['#eef2f7','#aab6c6'],['#ffd2ad','#d5834a'],['#cfe4ff','#5c9df0'],['#cfe4ff','#5c9df0']],K=['#5b3a00','#26313f','#552608','#0a2f6b','#0a2f6b'];
   for(const i of[3,4,1,2,0]){const s=d.top[i],[x,w,y,rd]=P[i];
     g.fillStyle=grad(0,y,0,F,...C[i]);g.fillRect(x-w/2,y,w,F-y);g.fillStyle='rgba(255,255,255,.65)';g.fillRect(x-w/2,y,w,2.2);g.fillStyle='rgba(0,0,0,.10)';g.fillRect(x-w/2,y,.8,F-y);if(!s)continue;
@@ -822,7 +834,7 @@ function hbAngkor(z){
   const pr=new Path2D('M20 0c.6 5 2 8 4 11h2.5c0 5 2.5 7 3.5 11h2.5c0 5 2 7 2.500 11H37.500V64h-35V33H5c.5-4 2.500-6 2.500-11H10c1-4 3.500-6 3.500-11H16c2-3 3.400-6 4-11z'),bs=new Path2D('M62 72h138l5 8H57zM30 80h202l7 9H23zM8 100h246v6H8zM0 109h262v9H0zM14 89h234v11H14zM8 106h246v3H8z');
   g.save();g.translate(W/2,F);g.scale(.41,.41);g.translate(-131,-118);g.fillStyle=N;for(const[x,y,w]of[[111,10,40],[72,30,30],[160,30,30],[38,46,22],[202,46,22]]){g.save();g.translate(x,y);g.scale(w/40,w/40);g.fill(pr);g.restore()}g.fill(bs);g.fillStyle='#ffc23d';for(let x=24;x<240;x+=8)if(x<118||x>140)g.fillRect(x,91,2.4,7);g.beginPath();g.moveTo(125,118);g.lineTo(125,96);g.quadraticCurveTo(131,87,137,96);g.lineTo(137,118);g.fill();g.restore();
   g.fillStyle=N;g.fillRect(0,F-1,W,3);g.fillStyle='#ffc23d';for(let x=3;x<W;x+=6)petal(x,F+6,4.4,4.6,0,'#e2a411');g.fillRect(0,F+5.8,W,.5);
-  head(12,11,'#ffe7a6','#ffe7a6','#ffc23d');tx('តារាងកិត្តិយស',W/2,42,13,{f:1,col:'#ffd766'});tx(`${d.when}     ${d.cls}     ${d.year}`,W/2,56,4,{f:1,col:'#fff',max:170});
+  head(11,12,'#ffe7a6');tx('តារាងកិត្តិយស',W/2,45,12,{f:1,col:'#ffd766'});tx(`${d.when}     ${d.cls}     ${d.year}`,W/2,57.5,4,{f:1,col:'#fff',max:170});
   const P=[[105,69,36,46],[39,84,30,38],[171,84,30,38],[39,158,30,38],[171,158,30,38]];
   d.top.forEach((s,i)=>{const[x,y,w,h]=P[i],arch=k=>()=>{const a=x-w/2-k,b=x+w/2+k,t=y-k*1.5,o=y+h+k;g.beginPath();g.moveTo(a,o);g.lineTo(a,y+h*.34);g.bezierCurveTo(a,y+h*.12,x-w*.16,y+h*.1,x,t);g.bezierCurveTo(x+w*.16,y+h*.1,b,y+h*.12,b,y+h*.34);g.lineTo(b,o);g.closePath()};
     arch(2.6)();fill('#ffc23d');arch(1.5)();fill(N);arch(.7)();fill('#ffe7a6');face(s,x-w/2,y,w,h,arch(0),'#fff6df','#dcc8a4');
@@ -835,8 +847,8 @@ function hbModern(z){
   const{g,W,H,d,tx,rr,circ,fill,stroke,face,rate,head,sign,hit,orn}=z,E='#00584a',Y='#ffb91a',K='#0e2a25',L=108;
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=E;g.fillRect(0,0,L,H);
   g.save();g.beginPath();g.rect(0,0,L,H);g.clip();circ(L,H,62);fill('#00705d');circ(L,H,40);fill(Y);circ(L,H,20);fill(E);g.restore();
-  d.left.forEach((t,i)=>tx(t,L/2,13+i*6.2,3.5,{f:1,col:'#fff',max:L-10}));tx('ព្រះរាជាណាចក្រកម្ពុជា',W-42,12,3.8,{f:1,col:K});tx('ជាតិ សាសនា ព្រះមហាក្សត្រ',W-42,18.5,3.8,{f:1,col:K});orn(W-42,24.5,Y);
-  tx('តារាងកិត្តិយស',L+10,20,11.5,{f:1,col:E,al:'left'});tx(d.when,L+10,35,5,{f:1,col:'#a86c00',al:'left'});tx(`${d.cls}     ${d.year}`,L+10,44,3.9,{b:true,col:K,al:'left'});
+  KH2.forEach((t,i)=>tx(t,W/2,9+i*6.4,4.1-i*.2,{f:1,col:K}));d.left.forEach((t,i)=>tx(t,8,22+i*6.6,3.7,{f:1,col:'#fff',al:'left',max:L-14}));
+  tx('តារាងកិត្តិយស',L+10,28.5,9.5,{f:1,col:E,al:'left'});tx(d.when,L+10,39,4.6,{f:1,col:'#a86c00',al:'left'});tx(`${d.cls}     ${d.year}`,L+10,47,3.9,{b:true,col:K,al:'left'});
   const a=d.top[0];if(a){const w=54,h=70,x=34,y=41;tx(kh(a.k),19,68,40,{b:true,col:Y});g.fillStyle=Y;g.fillRect(x+4,y+4,w,h);g.fillStyle='#fff';g.fillRect(x-1.2,y-1.2,w+2.4,h+2.4);face(a,x,y,w,h,()=>{g.beginPath();g.rect(x,y,w,h)},'#e3f0ec','#a9cdc3');
     tx(a.name,L/2,127,7.2,{f:1,col:'#fff',max:L-12});rate(a,L/2,139,84,{lab:'#bfe3da',val:Y,ln:'rgba(255,255,255,.3)',s:3.2,g:5.6});hit(a,8,y-2,L-16,112)}
   const P=[[L+10,54],[L+99,54],[L+10,104],[L+99,104]];
@@ -850,7 +862,7 @@ function hbLotus(z){
   const{g,W,H,d,tx,grad,rr,fill,stroke,petal,lotus,face,rate,head,sign,hit}=z,P='#e0218a',B='#2130b8',S='#ffd3e8';
   g.fillStyle=grad(0,0,0,H,'#ffe9f3','#ffffff','#ffffff','#ffeaf4');g.fillRect(0,0,W,H);
   for(const[x,y,a]of[[0,0,2.36],[W,0,-2.36],[0,H,.785],[W,H,-.785]])for(const[l,c]of[[40,'#ffd9ea'],[28,'#ffb3d6'],[16,'#f56fb1']])for(let i=-3;i<4;i++)petal(x,y,l,l*.42,a+i*.3,c,'#fff');
-  head(13,18,B,B,P);tx('តារាងកិត្តិយស',W/2,46,13,{f:1,col:P});tx(`${d.when}     ${d.cls}     ${d.year}`,W/2,60,4,{f:1,col:B,max:165});
+  head(12,18,B);tx('តារាងកិត្តិយស',W/2,46,13,{f:1,col:P});tx(`${d.when}     ${d.cls}     ${d.year}`,W/2,60,4,{f:1,col:B,max:165});
   lotus(W/2,222,25,'#ffb3d6','#f883bd','#f0569f','#fff');for(const s of[-1,1]){g.beginPath();g.moveTo(W/2+s*4,224);g.quadraticCurveTo(W/2+s*18,232,W/2+s*32,224);stroke('#58b48c',1)}
   tx('សូមអបអរសាទរ',W/2,186,5,{f:1,col:P,max:60});
   const Q=[[105,78],[42,90],[168,90],[42,164],[168,164]],w=30,h=40;
@@ -1169,7 +1181,7 @@ function demo(){
 }
 
 /* ---------- សម្រង់អវត្តមាន (attend.js) ---------- */
-const AT=window.attendance({$,e,C,put,over,cp,toast,remember,saveC,save,excel,kit,pval,studs:()=>studs,db:()=>db,loaded:()=>loadedStuds,active:()=>view==='at'&&!!C(),pending:()=>[...flying,...Q]});
+const AT=window.attendance({$,e,C,put,over,cp,toast,remember,saveC,save,excel,kit,pval,leadPdf,leadXlsx,studs:()=>studs,db:()=>db,loaded:()=>loadedStuds,active:()=>view==='at'&&!!C(),pending:()=>[...flying,...Q]});
 
 /* ---------- ចាប់ផ្ដើម ---------- */
 const hot=window.claude?.hot;
