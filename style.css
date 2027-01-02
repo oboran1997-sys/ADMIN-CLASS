@@ -208,12 +208,12 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 
 /* ពិន្ទុគ្រប់មុខវិជ្ជា */
 #v-all{--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt);padding:4px 6px 12px}
-#a-title{margin:0 0 12px;font:400 clamp(18px,2.4vw,24px)/1.8 Moul,"Khmer OS Muol Light",serif}#v-all .note{color:var(--nm)}
+#a-title,#k-title{margin:0 0 12px;font:400 clamp(18px,2.4vw,24px)/1.8 Moul,"Khmer OS Muol Light",serif}#v-all .note{color:var(--nm)}
 #v-all [data-g="0"]{color:light-dark(#ff0000,#ff7070)}#v-all [data-g="1"]{color:light-dark(#ff00ff,#ff8cff)}#v-all [data-g="2"]{color:light-dark(#c00000,#ffa08c)}#v-all [data-g="3"]{color:light-dark(#00b050,#4fdc8c)}#v-all [data-g="4"]{color:light-dark(#0000ff,#8fa8ff)}#v-all [data-g="5"]{color:light-dark(#000000,#ffffff)}#v-all [data-g="6"]{color:light-dark(#5b6472,#adb5cc)}#v-all span[data-g],#agrid td[data-g]{font-weight:700}#agrid td[data-g]+td[data-g]{border-left:1px solid color-mix(in srgb,var(--nm) 28%,transparent);font-size:18px}
-#a-per{display:grid;gap:14px;margin-bottom:22px}#a-per div{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-#a-per b{flex:none;min-width:86px;padding:6px 12px;border-radius:12px;background:var(--tc);color:var(--tx);text-align:center}
-#a-per button{min-height:50px;padding:4px 16px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);line-height:1.35;box-shadow:5px 5px 11px var(--nd),-5px -5px 11px var(--nl)}
-#a-per button small{display:block;font-size:13px;color:var(--nm);font-weight:400}#a-per button[aria-pressed=true]{background:var(--tc);color:var(--tx);font-weight:700}#a-per button[aria-pressed=true] small{color:inherit}
+:is(#a-per,#k-per){display:grid;gap:14px;margin-bottom:22px}:is(#a-per,#k-per) div{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+:is(#a-per,#k-per) b{flex:none;min-width:86px;padding:6px 12px;border-radius:12px;background:var(--tc);color:var(--tx);text-align:center}
+:is(#a-per,#k-per) button{min-height:50px;padding:4px 16px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);line-height:1.35;box-shadow:5px 5px 11px var(--nd),-5px -5px 11px var(--nl)}
+:is(#a-per,#k-per) button small{display:block;font-size:13px;color:var(--nm);font-weight:400}:is(#a-per,#k-per) button[aria-pressed=true]{background:var(--tc);color:var(--tx);font-weight:700}:is(#a-per,#k-per) button[aria-pressed=true] small{color:inherit}
 #v-all table th{background:var(--side);color:var(--st);border-right:1px solid var(--sl);border-bottom-color:var(--sl);vertical-align:middle;padding:6px 5px}
 #agrid thead th{position:sticky;top:0;z-index:2}#agrid thead th.name{z-index:3}
 #v-all th.sj{white-space:normal;min-width:62px;max-width:84px;line-height:1.45}#v-all th small{color:inherit;font-weight:400}
@@ -226,7 +226,7 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 #a-sum div{text-align:center;padding:12px 6px;border-radius:18px;box-shadow:5px 5px 12px var(--nd),-5px -5px 12px var(--nl)}#a-sum span{display:block;font-size:14px;line-height:1.5}#a-sum b{display:block;font-size:26px;line-height:1.3;color:var(--na)}#a-sum small{font-size:13px;color:var(--nm)}
 #a-stat td{height:50px;line-height:1.35}#a-stat td b{font-size:17px}#a-stat td small{display:block;font-size:13px;color:var(--nm)}#a-stat td span{color:var(--nm)}#a-stat .name{padding-left:14px;min-width:128px}
 @media(max-width:1100px){#a-sum{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){#agrid .name{width:158px;min-width:158px}#agrid .name div{grid-template-columns:52px minmax(0,1fr);gap:5px;padding-left:2px}#a-sum{grid-template-columns:repeat(2,minmax(0,1fr))}#a-per b{flex-basis:100%}#a-per button{flex:1 1 28%;padding-inline:8px}}
+@media(max-width:600px){#agrid .name{width:158px;min-width:158px}#agrid .name div{grid-template-columns:52px minmax(0,1fr);gap:5px;padding-left:2px}#a-sum{grid-template-columns:repeat(2,minmax(0,1fr))}:is(#a-per,#k-per) b{flex-basis:100%}:is(#a-per,#k-per) button{flex:1 1 28%;padding-inline:8px}}
 
 .sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);padding-block:10px 26px}
 .big{font-size:clamp(44px,7vw,76px);font-weight:700;line-height:1.1;color:var(--blue)}
@@ -251,3 +251,12 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0}
 .h.x{font-weight:600}
 #toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#131a3d;color:#fff;border:1px solid #5a68b0;padding:8px 14px;border-radius:8px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);z-index:9}
 #toast button{min-height:36px;background:none;color:#fff;border-color:#8c9be6;flex:none}
+
+/* តារាងចំណាត់ថ្នាក់ */
+#v-rk{--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt);padding:4px 6px 12px}#v-rk .note{color:var(--nm)}
+#rkp{min-width:900px;background:#fff;color:#10222c;color-scheme:light;padding:26px 24px;font-size:14px;line-height:1.6}
+#rkp p{margin:0;min-height:1.6em}#rkp .mu{font-family:Moul,"Khmer OS Muol Light",serif;line-height:1.95}#rkp .top,#rkp .tt{color:#00f;text-align:center}#rkp .tt{font-size:16px}
+#rkp .top{display:flex;justify-content:space-between}#rkp .top>div:first-child{padding-top:16px}#rkp .orn{margin:8px auto 0}
+#rkp table{table-layout:fixed;border-collapse:collapse;margin-top:10px;width:100%}#rkp th,#rkp td{position:static;border:1px solid #5d7480;padding:3px 4px;height:32px;line-height:1.4;background:none;text-align:center;color:#10222c;white-space:normal}
+#rkp th{background:#d9e2f3;font:400 12px/1.7 Moul,"Khmer OS Muol Light",serif;vertical-align:middle}#rkp td.k0{background:#d9e2f3}#rkp td.k1,#rkp td.k2{text-align:left}#rkp td.k1{border-right-style:hidden}#rkp td.k6,#rkp td.k7{color:#f00;font-weight:700}
+#rkp .st{display:flex;gap:16px;margin:10px 0}#rkp .st>div{flex:1}#rkp .st p{display:grid;grid-template-columns:minmax(0,1fr) 38px 42px 70px 38px 42px;align-items:center;text-align:center}#rkp .st p>span:first-child{text-align:left;padding-left:8px}#rkp .r{color:#f00}#rkp .b{color:#00f}
