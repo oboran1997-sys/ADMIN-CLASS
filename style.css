@@ -336,3 +336,8 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0}
 #o-tabs button[aria-pressed=true]{background:var(--side);color:var(--st);font-weight:700}
 @media(hover:hover){#o-tabs button:hover{background:#c9a84c;color:#06222f}}
 @media(max-width:600px){#o-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px}#o-tabs button{padding:6px 10px;gap:8px;font-size:15px}}
+/* ប៊ូតុងទទឹងស្មើគ្នា */
+:is(#a-per,#k-per,#r-per,#h-per,#u-per) div{display:grid;grid-template-columns:repeat(auto-fill,120px)}:is(#a-per,#k-per,#r-per,#h-per,#u-per) :is(b,button){width:100%;min-width:0;min-height:50px;display:grid;place-items:center;padding:4px 6px;text-align:center}
+#o-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));max-width:990px}#o-tabs button{justify-content:center}
+#v-rk .acts button{width:180px}
+@media(max-width:600px){:is(#a-per,#k-per,#r-per,#h-per,#u-per) div{grid-template-columns:repeat(3,1fr)}:is(#a-per,#k-per,#r-per,#h-per,#u-per) b{grid-column:1/-1;min-height:40px}#o-tabs{grid-template-columns:1fr 1fr}#o-tabs button{justify-content:flex-start}#v-rk .acts button{width:auto;flex:1 1 40%}}

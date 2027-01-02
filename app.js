@@ -569,9 +569,8 @@ function calc(c,p){
     sub:c.subj.map((j,x)=>LET.map((_,i)=>two(L.filter(r=>r.v[x]!=null&&gp(c,r.v[x]/j.max*100)===i))))};
 }
 const glab=(c,r,no='–')=>r.quit?[{t:'បោះបង់',k:6},{t:no,k:''}]:r.g<0?[{t:no,k:''},{t:no,k:''}]:[gof(c,r.avg,'w'),gof(c,r.avg,'l')];
-function chips(c,P){ // ប៊ូតុងជ្រើសខែ និងចំនួនសិស្សមានពិន្ទុ
-  const cnt=id=>[...studs.values()].filter(s=>c.subj.some(j=>val(s,ak(id,j.id))!=null)).length;
-  return [1,2].map(n=>`<div class="t${n}"><b>ឆមាសទី${'១២'[n-1]}</b>${P.filter(x=>x.n===n).map(x=>`<button data-p="${e(x.id)}" aria-pressed="${x.id===ap}">${e(x.t)}<small>${cnt(x.id)}/${studs.size}</small></button>`).join('')}</div>`).join('');
+function chips(c,P){ // ប៊ូតុងជ្រើសខែ
+  return [1,2].map(n=>`<div class="t${n}"><b>ឆមាសទី${'១២'[n-1]}</b>${P.filter(x=>x.n===n).map(x=>`<button data-p="${e(x.id)}" aria-pressed="${x.id===ap}">${e(x.t)}</button>`).join('')}</div>`).join('');
 }
 function allv(c){
   const P=aper(c);if(!P.some(p=>p.id===ap))ap=P[0].id;const p=P.find(x=>x.id===ap);
