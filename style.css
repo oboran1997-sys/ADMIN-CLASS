@@ -208,10 +208,8 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 
 /* ពិន្ទុគ្រប់មុខវិជ្ជា */
 #v-all{--in:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl);color:var(--nt);padding:4px 6px 12px}
-#a-title{margin:0;font:400 clamp(18px,2.4vw,24px)/1.8 Moul,"Khmer OS Muol Light",serif}#v-all .note{color:var(--nm)}
-.a-head{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;margin-bottom:12px}
-#a-gk{display:flex;gap:10px;align-items:center}#a-gk span{color:var(--nm)}#a-gk button{min-height:44px;padding:4px 16px;border:0;border-radius:14px;background:var(--nb);color:var(--nt);box-shadow:5px 5px 11px var(--nd),-5px -5px 11px var(--nl)}#a-gk button[aria-pressed=true]{background:var(--side);color:var(--st);font-weight:700}
-#v-all [data-g="0"]{color:light-dark(#0b7a35,#5fd38a)}#v-all [data-g="1"]{color:light-dark(#0b5cc4,#86b4ff)}#v-all [data-g="2"]{color:light-dark(#7a2fb5,#d0a0ff)}#v-all [data-g="3"]{color:light-dark(#806000,#e8c450)}#v-all [data-g="4"]{color:light-dark(#c44a00,#ff9d5c)}#v-all [data-g="5"]{color:light-dark(#c2182b,#ff8290)}#v-all [data-g="6"]{color:light-dark(#5b6472,#adb5cc)}#v-all span[data-g],#agrid td[data-g]{font-weight:700}
+#a-title{margin:0 0 12px;font:400 clamp(18px,2.4vw,24px)/1.8 Moul,"Khmer OS Muol Light",serif}#v-all .note{color:var(--nm)}
+#v-all [data-g="0"]{color:light-dark(#ff0000,#ff7070)}#v-all [data-g="1"]{color:light-dark(#ff00ff,#ff8cff)}#v-all [data-g="2"]{color:light-dark(#c00000,#ffa08c)}#v-all [data-g="3"]{color:light-dark(#00b050,#4fdc8c)}#v-all [data-g="4"]{color:light-dark(#0000ff,#8fa8ff)}#v-all [data-g="5"]{color:light-dark(#000000,#ffffff)}#v-all [data-g="6"]{color:light-dark(#5b6472,#adb5cc)}#v-all span[data-g],#agrid td[data-g]{font-weight:700}#agrid td[data-g]+td[data-g]{border-left:1px solid color-mix(in srgb,var(--nm) 28%,transparent);font-size:18px}
 #a-per{display:grid;gap:14px;margin-bottom:22px}#a-per div{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 #a-per b{flex:none;min-width:86px;padding:6px 12px;border-radius:12px;background:var(--tc);color:var(--tx);text-align:center}
 #a-per button{min-height:50px;padding:4px 16px;border:0;border-radius:16px;background:var(--nb);color:var(--nt);line-height:1.35;box-shadow:5px 5px 11px var(--nd),-5px -5px 11px var(--nl)}
