@@ -626,17 +626,19 @@ async function allPdf(){
   const{c,A,title,left,sumL,sumR,cell}=sheetA(),W=297,H=420,M=9,{g,q,T,text,rect,blank,push,done}=await kit(W,H),J=c.subj,N=J.length;
   const w0=[9,13,17,27,9,...J.map(()=>12),15,16,13,15],K=(W-2*M)/w0.reduce((a,b)=>a+b),cw=w0.map(x=>x*K),cx=cw.reduce((a,w)=>[...a,a.at(-1)+w],[M]),z=5+N;
   const turn=(t,x,y,w,h,o)=>{g.save();g.translate(x*q,(y+h)*q);g.rotate(-Math.PI/2);text(t,0,0,h,w,o);g.restore()};
-  const hh=27,top=45,sr=4.9,st=14*sr+4,bot=H-9;
+  const hh=27,top=45,sr=6.4,st=14*sr+5,bot=H-9;
   const plan=rh=>{const a=[];let n=A.L.length,y=M+top+hh;for(;;){const t=Math.min(n,Math.floor((bot-y)/rh+1e-6));a.push(t);n-=t;y+=t*rh;if(!n){if(y+st>bot)a.push(0);return a}y=M+hh}};
-  let rh=4.8;const np=plan(rh).length;while(rh+.05<=6.4&&plan(rh+.05).length===np)rh+=.05;const S=plan(rh);let r=0;
-  const head=y=>{const P={b:true,col:'#fff',s:3.3},B='#0078a4';[['ល.រ',0,1],['អត្តលេខ',1,1],['គោត្តនាម និង នាម',2,2],['ភេទ',4,1]].forEach(([t,i,n])=>{rect(cx[i],y,cx[i+n]-cx[i],hh,B);text(t,cx[i],y,cx[i+n]-cx[i],hh,P)});[...J.map(j=>j.n),'ពិន្ទុសរុប','មធ្យមភាគ','ចំណាត់ថ្នាក់','និទ្ទេស'].forEach((t,i)=>{rect(cx[5+i],y,cw[5+i],hh,B);turn(t,cx[5+i],y,cw[5+i],hh,P)});return y+hh};
+  // ជួរសិស្សខ្ពស់ពី 7.8 ដល់ 9 mm ហើយបន្តទៅសន្លឹកបន្ទាប់តាមចំនួនសិស្ស
+  let rh=7.8;const np=plan(rh).length;while(rh+.05<=9&&plan(rh+.05).length===np)rh+=.05;const S=plan(rh);let r=0;
+  if(S.length>1&&S.at(-1)<6){S[S.length-2]-=6-S.at(-1);S[S.length-1]=6} // កុំឲ្យសន្លឹកចុងមានតែតារាងសរុប
+  const head=y=>{const P={b:true,col:'#fff',s:3.7},B='#0078a4';[['ល.រ',0,1],['អត្តលេខ',1,1],['គោត្តនាម និង នាម',2,2],['ភេទ',4,1]].forEach(([t,i,n])=>{rect(cx[i],y,cx[i+n]-cx[i],hh,B);text(t,cx[i],y,cx[i+n]-cx[i],hh,P)});[...J.map(j=>j.n),'ពិន្ទុសរុប','មធ្យមភាគ','ចំណាត់ថ្នាក់','និទ្ទេស'].forEach((t,i)=>{rect(cx[5+i],y,cw[5+i],hh,B);turn(t,cx[5+i],y,cw[5+i],hh,P)});return y+hh};
   for(let p=0;p<S.length;p++){
     blank();let y=M;
     if(!p){left.forEach((t,i)=>text(t,M,y+8+i*7.5,90,7.5,{s:3.7,f:T}));text('ព្រះរាជាណាចក្រកម្ពុជា',W-M-85,y,85,7.5,{s:4.1,f:T});text('ជាតិ សាសនា ព្រះមហាក្សត្រ',W-M-85,y+7.5,85,7.5,{s:3.9,f:T});text(title,M+70,y+19,W-2*M-140,11,{s:5.6,f:T,col:'#005a7d'});text(`ថ្នាក់ទី ${c.name}      ឆ្នាំសិក្សា ${c.year}`,M,y+33,W-2*M,8,{s:3.9,f:T});y+=top}
     if(S[p]||!p)y=head(y);
-    for(let i=0;i<S[p];i++,r++,y+=rh){const o=A.L[r],bg=r%2?'#eef7fb':'#fff',s=Math.min(3.5,rh*.64),v=[r+1,pval(o.s,'sid'),pval(o.s,'ln'),pval(o.s,'fn'),o.s.sex,...o.v.map(x=>x??''),...cell(o)];
+    for(let i=0;i<S[p];i++,r++,y+=rh){const o=A.L[r],bg=r%2?'#eef7fb':'#fff',s=4.1,v=[r+1,pval(o.s,'sid'),pval(o.s,'ln'),pval(o.s,'fn'),o.s.sex,...o.v.map(x=>x??''),...cell(o)];
       v.forEach((t,j)=>{if(j!==3)rect(cx[j],y,cw[j]+(j===2?cw[3]:0),rh,bg);text(t,cx[j],y,cw[j],rh,{s,al:j===2||j===3?'left':'center',b:j>=z,col:j===z?'#b3142a':j===z+3&&(o.g===5||o.quit)?'#b3142a':j>z?'#0b4aa8':'#10222c'})})}
-    if(p===S.length-1){y+=4;const B='#d9edf5',o={s:2.9},b={s:2.9,b:true};
+    if(p===S.length-1){y+=5;const B='#d9edf5',o={s:3.5},b={s:3.5,b:true};
       sumL.forEach((t,i)=>{const Y=y+i*sr;if(t.length===1){rect(cx[0],Y,cx[2]-cx[0],sr,B);text(t[0],cx[0],Y,cx[2]-cx[0],sr,b)}else{rect(cx[0],Y,cw[0],sr);text(t[0],cx[0],Y,cw[0],sr,o);rect(cx[1],Y,cw[1],sr);text(t[1],cx[1],Y,cw[1],sr,b)}});
       [...LET,'សរុប'].forEach((l,i)=>{const Y=y+i*2*sr;rect(cx[2],Y,cx[4]-cx[2],2*sr,i%2?'#fff':'#f3f9fc');text(i<6?`សិស្សទទួលបាននិទ្ទេស ${l}`:'សរុប',cx[2],Y,cx[4]-cx[2],2*sr,b);['សរុប','ស្រី'].forEach((t,k)=>{rect(cx[4],Y+k*sr,cw[4],sr);text(t,cx[4],Y+k*sr,cw[4],sr,o);J.forEach((_,x)=>{const n=i<6?A.sub[x][i][k]:A.sub[x].reduce((a,v)=>a+v[k],0);rect(cx[5+x],Y+k*sr,cw[5+x],sr,i===6?B:undefined);text(n,cx[5+x],Y+k*sr,cw[5+x],sr,i===6?b:o)})})});
       sumR.forEach((t,i)=>{const Y=y+i*sr,h=t[1]==='សរុប';[[z,2],[z+2,1],[z+3,1]].forEach(([a,n],k)=>{rect(cx[a],Y,cx[a+n]-cx[a],sr,h?B:undefined);text(t[k],cx[a],Y,cx[a+n]-cx[a],sr,h||k?b:o)})})}
