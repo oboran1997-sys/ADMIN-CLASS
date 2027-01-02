@@ -52,8 +52,8 @@ const blank=()=>({subj:SUBJ.map(j=>({...j})),div:DIV,name:'',subject:'គណិ�
 let db=null,classes=new Map(),studs=new Map(),cid=null,view='in',sem=1,per=null,sort='no',off=null,ready=false,loadedStuds=false,undo=[],sig='',failed=false,dl=null,form=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('gb-'+k);localStorage.setItem('gb-'+k,v)}catch{return null}};
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem('gb-'+k);sessionStorage.setItem('gb-'+k,v)}catch{return null}}; // បើកថ្មី ចាប់ពីទំព័រដើម
-cid=ls('cid');view=ss('view');view=view==='prof'?'docs':['info','docs','in','at','all','rk','rc','hb','out','us'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
-const RES=['rk','rc','hb','out']; // ទិដ្ឋភាពក្នុង «លទ្ធផលសិក្សា»
+cid=ls('cid');view=ss('view');view=view==='prof'?'docs':['info','docs','in','at','all','rk','rc','tb','hb','out','us'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
+const RES=['rk','rc','tb','hb','out']; // ទិដ្ឋភាពក្នុង «លទ្ធផលសិក្សា»
 const C=()=>classes.get(cid);
 const GB=()=>window.GB,lim=id=>!!GB()&&!GB().full(id); // lim = គ្រូតាមមុខវិជ្ជា៖ ឃើញតែមុខវិជ្ជាខ្លួន
 const mine=c=>lim(c.id)?{...c,subj:c.subj.filter(j=>GB().subs(c.id).includes(j.id))}:c;
@@ -124,8 +124,8 @@ function render(){
   for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===(RES.includes(view)?'res':view));
   $('v-res').hidden=!RES.includes(view);for(const b of $('o-tabs').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   for(const b of $('sems').children)b.setAttribute('aria-pressed',+b.dataset.s===sem);
-  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-docs').hidden=view!=='docs';$('v-all').hidden=view!=='all';$('v-rk').hidden=view!=='rk';$('v-hb').hidden=view!=='hb';$('v-at').hidden=view!=='at';$('v-rc').hidden=view!=='rc';$('v-us').hidden=view!=='us';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='docs'||view==='all'||view==='rk'||view==='hb'||view==='at'||view==='rc'||view==='us'||view==='out');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=$('a-undo').disabled=$('t-undo').disabled=!undo.length;
-  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='docs'?docs(c):view==='all'?allv(c):view==='rk'?rankv(c):view==='hb'?honorv(c):view==='at'?AT.draw(c):view==='rc'?RC.draw(c):view==='us'?UP.draw(c):out(c);
+  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-docs').hidden=view!=='docs';$('v-all').hidden=view!=='all';$('v-rk').hidden=view!=='rk';$('v-hb').hidden=view!=='hb';$('v-at').hidden=view!=='at';$('v-rc').hidden=view!=='rc';$('v-us').hidden=view!=='us';$('v-tb').hidden=view!=='tb';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='docs'||view==='all'||view==='rk'||view==='hb'||view==='at'||view==='rc'||view==='us'||view==='out'||view==='tb');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=$('a-undo').disabled=$('t-undo').disabled=!undo.length;
+  view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='docs'?docs(c):view==='all'?allv(c):view==='rk'?rankv(c):view==='hb'?honorv(c):view==='at'?AT.draw(c):view==='rc'?RC.draw(c):view==='us'?UP.draw(c):view==='tb'?TB.draw(c):out(c);
 }
 const order=()=>[...classes.values()].sort((a,b)=>(a.t||0)-(b.t||0));
 const cols=c=>[...c['s'+sem].map(m=>[m.id,'ខែ'+m.n]),['x'+sem,'ប្រឡងឆមាស']];
@@ -299,7 +299,17 @@ function csv(t){
   R.at(-1).push(f);return R;
 }
 let xl;
-const excel=()=>xl||=new Promise((ok,no)=>{if(window.ExcelJS)return ok(window.ExcelJS);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.integrity='sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';s.crossOrigin='anonymous';s.onload=()=>ok(window.ExcelJS);s.onerror=()=>{xl=null;no(new Error('lib'))};document.head.append(s)});
+/* លេខក្នុង Excel ប្រើ Times New Roman អក្សរខ្មែរនៅ font ដដែល */
+const TNR='Times New Roman',KHM=/[\u1780-\u17ff]/;
+function numRuns(t,font){return t.split(/(\d[\d.,/:%-]*)/).filter(Boolean).map(x=>({text:x,font:/^\d/.test(x)?{...font,name:TNR}:font}))}
+function numFonts(wb){wb.eachSheet(w=>w.eachRow(r=>r.eachCell(x=>{
+  if(x.master!==x)return;const v=x.value,f=x.font||{size:11};if(v==null||f.name==='Segoe UI Symbol'||v.hyperlink)return;
+  if(v.richText)x.value={richText:v.richText.flatMap(o=>numRuns(o.text,o.font||f))};
+  else if(typeof v==='string'){if(!/\d/.test(v))return;if(KHM.test(v))x.value={richText:numRuns(v,f)};else x.font={...f,name:TNR}}
+  else if(!KHM.test(String(v.result??'')))x.font={...f,name:TNR};
+})))}
+const withNum=X=>({...X,Workbook:class extends X.Workbook{constructor(){super();const x=this.xlsx,o=x.writeBuffer.bind(x);x.writeBuffer=(...a)=>{numFonts(this);return o(...a)}}}});
+const excel=()=>xl||=new Promise((ok,no)=>{if(window.ExcelJS)return ok(withNum(window.ExcelJS));const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.integrity='sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';s.crossOrigin='anonymous';s.onload=()=>ok(withNum(window.ExcelJS));s.onerror=()=>{xl=null;no(new Error('lib'))};document.head.append(s)});
 const cell=v=>{if(v&&typeof v==='object'&&!(v instanceof Date)){if('result'in v)return cell(v.result);if(v.richText)return v.richText.map(t=>t.text).join('');if('text'in v)return cell(v.text);return''}return v??''};
 async function fromFile(f){
   if(/\.(csv|tsv|txt)$/i.test(f.name))return[csv(await f.text())];
@@ -394,8 +404,8 @@ async function xlsx(){
 }
 // គូរលើ canvas ដើម្បីឲ្យជើងអក្សរខ្មែរត្រឹមត្រូវ រួចដាក់ចូល PDF (ខ្នាតជា mm)
 async function kit(W,H){
-  const q=200/25.4,M=8,B='"Battambang","Khmer OS Battambang",sans-serif',T='Moul,"Khmer OS Muol Light",serif';
-  await Promise.all([`400 20px "Battambang"`,`700 20px "Battambang"`,`20px Moul`].map(f=>document.fonts.load(f,'កខ្មែរ A1').catch(()=>{})));
+  const q=200/25.4,M=8,B='"Num","Battambang","Khmer OS Battambang",sans-serif',T='"Num",Moul,"Khmer OS Muol Light",serif';
+  await Promise.all([`400 20px Num`,`700 20px Num`,`400 20px "Battambang"`,`700 20px "Battambang"`,`20px Moul`].map(f=>document.fonts.load(f,'កខ្មែរ A1').catch(()=>{})));
   const cv=document.createElement('canvas');cv.width=Math.round(W*q);cv.height=Math.round(H*q);const g=cv.getContext('2d'),pages=[];
   const font=(s,b,f)=>g.font=`${b?700:400} ${s*q}px ${f||B}`;
   const seg=window.Intl?.Segmenter?new Intl.Segmenter('km',{granularity:'word'}):null;
@@ -652,7 +662,7 @@ async function allPdf(){
   const w0=[9,13,17,27,9,...J.map(()=>12),14,14.5,12,15.5,9],K=(W-2*M)/w0.reduce((a,b)=>a+b),cw=w0.map(x=>x*K),cx=cw.reduce((a,w)=>[...a,a.at(-1)+w],[M]),z=5+N;
   const turn=(t,x,y,w,h,o)=>{g.save();g.translate(x*q,(y+h)*q);g.rotate(-Math.PI/2);text(t,0,0,h,w,o);g.restore()};
   // អក្សរនិទ្ទេសមានពណ៌ខុសពីពាក្យខាងមុខ
-  const duo=(t,l,k,x,y,w,h,s,bold)=>{t+=' ';g.font=`${bold?700:400} ${s*q}px "Battambang","Khmer OS Battambang",sans-serif`;const m=g.measureText(t).width;g.font=`700 ${s*1.15*q}px "Battambang",sans-serif`;const n=g.measureText(l).width,X=(x+w/2)*q-(m+n)/2,Y=(y+h/2)*q;g.textAlign='left';g.textBaseline='middle';g.fillStyle=GC[k];g.fillText(l,X+m,Y);g.font=`${bold?700:400} ${s*q}px "Battambang","Khmer OS Battambang",sans-serif`;g.fillStyle='#10222c';g.fillText(t,X,Y)};
+  const duo=(t,l,k,x,y,w,h,s,bold)=>{t+=' ';g.font=`${bold?700:400} ${s*q}px "Num","Battambang","Khmer OS Battambang",sans-serif`;const m=g.measureText(t).width;g.font=`700 ${s*1.15*q}px "Num","Battambang",sans-serif`;const n=g.measureText(l).width,X=(x+w/2)*q-(m+n)/2,Y=(y+h/2)*q;g.textAlign='left';g.textBaseline='middle';g.fillStyle=GC[k];g.fillText(l,X+m,Y);g.font=`${bold?700:400} ${s*q}px "Num","Battambang","Khmer OS Battambang",sans-serif`;g.fillStyle='#10222c';g.fillText(t,X,Y)};
   const hh=27,top=51,sr=6.4,st=14*sr+5,bot=H-9;
   const plan=rh=>{const a=[];let n=A.L.length,y=M+top+hh;for(;;){const t=Math.min(n,Math.floor((bot-y)/rh+1e-6));a.push(t);n-=t;y+=t*rh;if(!n){if(y+st>bot)a.push(0);return a}y=M+hh}};
   // ជួរសិស្សខ្ពស់ពី 7.8 ដល់ 9 mm ហើយបន្តទៅសន្លឹកបន្ទាប់តាមចំនួនសិស្ស
@@ -729,7 +739,7 @@ async function rankPdf(){
   const top=50,hh=8,sh=5.6,lh=4.8,tail=2+6*sh+1+9*lh,bot=H-7;
   let rh=Math.min(7.4,(bot-tail-top-hh)/Math.max(d.h,1)),slots=[d.h];
   if(rh<4.7){rh=6;slots=[];let n=d.h,y=top+hh;for(;;){const t=Math.min(n,Math.floor((bot-4-y)/rh));slots.push(t);n-=t;y+=t*rh;if(!n){if(y+tail>bot-4)slots.push(0);break}y=M+hh}} // ថ្នាក់ធំ៖ បន្តសន្លឹកទី២
-  const run=(a,x,y,h,s)=>{let X=x*q;g.textAlign='left';g.textBaseline='middle';for(const[t,col,b]of a){g.font=`${b?700:400} ${s*q}px "Battambang","Khmer OS Battambang",sans-serif`;g.fillStyle=col||'#10222c';g.fillText(t,X,(y+h/2)*q);X+=g.measureText(t).width}};
+  const run=(a,x,y,h,s)=>{let X=x*q;g.textAlign='left';g.textBaseline='middle';for(const[t,col,b]of a){g.font=`${b?700:400} ${s*q}px "Num","Battambang","Khmer OS Battambang",sans-serif`;g.fillStyle=col||'#10222c';g.fillText(t,X,(y+h/2)*q);X+=g.measureText(t).width}};
   const nums=(a,x,y)=>{[[a[0],8,'#ff0000',1],['នាក់',10],['ស្រីចំនួន',16],[pad(a[1]),8,BL,1],['នាក់',10]].reduce((X,[t,w,col,b])=>{text(t,X,y,w,sh,{s:3,col,b:!!b});return X+w},x)};
   let r=0;
   for(let p=0;p<slots.length;p++){
@@ -776,7 +786,7 @@ function honorDoc(){
 }
 /* ឧបករណ៍គូរ៖ ឯកតាជា mm */
 function hbPen(k,W,H,d,pic){
-  const{g,q,T}=k,B='"Battambang","Khmer OS Battambang",sans-serif',box=[];
+  const{g,q,T}=k,B='"Num","Battambang","Khmer OS Battambang",sans-serif',box=[];
   const tx=(t,x,y,s,{col='#10222c',f,b,al='center',max}={})=>{t=String(t??'');if(!t)return;g.save();g.setTransform(1,0,0,1,0,0);g.textBaseline='middle';g.textAlign=al;g.fillStyle=col;let z=s;const set=()=>g.font=`${b?700:400} ${z*q}px ${f?T:B}`;set();if(max)while(z>1.6&&g.measureText(t).width>max*q){z-=.1;set()}g.fillText(t,x*q,y*q);g.restore()};
   const grad=(x0,y0,x1,y1,...a)=>{const r=g.createLinearGradient(x0,y0,x1,y1);a.forEach((c,i)=>r.addColorStop(i/(a.length-1),c));return r};
   const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)},circ=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7)};
@@ -1186,11 +1196,13 @@ function demo(){
 }
 
 /* ---------- សម្រង់អវត្តមាន (attend.js) ---------- */
-const AT=window.attendance({$,e,C,put,over,cp,toast,remember,saveC,save,excel,kit,pval,leadPdf,leadXlsx,studs:()=>studs,db:()=>db,loaded:()=>loadedStuds,active:()=>view==='at'&&!!C(),changed:()=>{if(!C())return;if(view==='rc')RC.draw(C());if(view==='us')UP.draw(C())},pending:()=>[...flying,...Q]});
+const AT=window.attendance({$,e,C,put,over,cp,toast,remember,saveC,save,excel,kit,pval,leadPdf,leadXlsx,studs:()=>studs,db:()=>db,loaded:()=>loadedStuds,active:()=>view==='at'&&!!C(),changed:()=>{if(!C())return;if(view==='rc')RC.draw(C());if(view==='us')UP.draw(C());if(view==='tb')TB.draw(C())},pending:()=>[...flying,...Q]});
 /* ---------- ព្រឹត្តិបត្រពិន្ទុ (report.js) ---------- */
 const RC=window.reportCard({$,e,C,ls,toast,save,excel,kit,pval,leadPdf,leadXlsx,calc,aper,gscale,gof,GC,chips,needs,r2,studs:()=>studs,loaded:()=>loadedStuds,tally:AT.tally,ap:v=>{if(v!==undefined)ap=v;return ap}});
 
 /* ---------- ចាប់ផ្ដើម ---------- */
+/* ---------- សៀវភៅតាមដាន (book.js) ---------- */
+const TB=window.followBook({$,e,C,ls,save,excel,kit,pval,leadPdf,leadXlsx,calc,aper,gof,r2,setP,studs:()=>studs,loaded:()=>loadedStuds,tally:AT.tally});
 /* ---------- តួនាទីអ្នកប្រើប្រាស់ (roles.js) ---------- */
 const UP=window.rolesPanel({$,e,C,ls,toast,ask,open,save,excel,calc,aper,gof,chips,r2,order,classes:()=>classes,studs:()=>studs,loaded:()=>loadedStuds,tally:AT.tally,active:()=>view==='us'&&!!C(),ap:v=>{if(v!==undefined)ap=v;return ap}});
 const hot=window.claude?.hot;

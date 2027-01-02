@@ -33,7 +33,7 @@ function paint(k,m,d){
   blank();let y=9;A.leadPdf(k,m.c,W,X,y,6.2,4);y+=26;
   text(m.title,X,y,w,9,{s:4.8,f:T,col:BL});text(m.year,X,y+9,w,7,{s:3.8,f:T,col:BL});y+=18;
   // ជួរព័ត៌មានសិស្ស៖ ពាក្យខៀវ តម្លៃក្រហម
-  {let s=3.5,P=info(m,d),B='"Battambang","Khmer OS Battambang",sans-serif',f=b=>g.font=`${b?700:400} ${s*q}px ${B}`,wd=()=>P.reduce((a,[t,v])=>{f(0);a+=g.measureText(t+' ').width;f(1);return a+g.measureText(v).width},0);while(s>2.4&&wd()>(w-16)*q)s-=.05;
+  {let s=3.5,P=info(m,d),B='"Num","Battambang","Khmer OS Battambang",sans-serif',f=b=>g.font=`${b?700:400} ${s*q}px ${B}`,wd=()=>P.reduce((a,[t,v])=>{f(0);a+=g.measureText(t+' ').width;f(1);return a+g.measureText(v).width},0);while(s>2.4&&wd()>(w-16)*q)s-=.05;
     const gap=(w*q-wd())/(P.length-1);let x=X*q;g.textAlign='left';g.textBaseline='middle';for(const[t,v]of P){f(0);g.fillStyle=BL;g.fillText(t+' ',x,(y+4)*q);x+=g.measureText(t+' ').width;f(1);g.fillStyle=RD;g.fillText(v,x,(y+4)*q);x+=g.measureText(v).width+gap}}
   y+=9;
   const H={f:T,s:3.1,col:BL},hh=7.5;

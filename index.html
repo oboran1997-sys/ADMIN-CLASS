@@ -6,7 +6,7 @@
 <title>ប្រព័ន្ធគ្រប់គ្រងពិន្ទុ</title>
 <script id="theme">try{const t=localStorage.getItem("gb-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap">
-<link rel="stylesheet" href="style.css?v=36728e05">
+<link rel="stylesheet" href="style.css?v=d5aaeca9">
 </head>
 <body>
 <div id="app">
@@ -129,6 +129,7 @@
     <div id="o-tabs" role="group" aria-label="ជ្រើសលទ្ធផល">
       <button data-v="rk"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 14v4M8 21h8M9 18h6"/></svg>តារាងចំណាត់ថ្នាក់</button>
       <button data-v="rc"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h5M8 16h3M14 15.500l1.500 1.500 3-3.500"/></svg>ព្រឹត្តិបត្រពិន្ទុ</button>
+      <button data-v="tb"><svg viewBox="0 0 24 24"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 18a2 2 0 0 1 2-2h13M8 7.500h7M8 11h4"/></svg>សៀវភៅតាមដាន</button>
       <button data-v="hb"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.500 14 7 22l5-3 5 3-1.500-8M12 6.500v5"/></svg>តារាងកិត្តិយស</button>
       <button data-v="out"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21v-7h4v7M10 21V5h4v16M15 21V10h4v11"/></svg>លទ្ធផល និងចំណាត់ថ្នាក់</button>
     </div>
@@ -153,6 +154,17 @@
     <p class="note" id="r-need" hidden><span></span><button data-goinfo>បំពេញក្នុងតារាងព័ត៌មាន</button></p>
     <div id="rcp"></div>
     <p class="note">ពិន្ទុយកពី «ពិន្ទុគ្រប់មុខវិជ្ជា» និងអវត្តមានយកពី «សម្រង់អវត្តមាន» ដោយស្វ័យប្រវត្តិ។ ប្រឡងឆមាស រាប់អវត្តមានគ្រប់ខែក្នុងឆមាសនោះ។ ពិន្ទុ 0 មិនគូសនិទ្ទេសទេ។</p>
+  </div>
+
+  <div id="v-tb" hidden>
+    <h3>សៀវភៅតាមដានការសិក្សា</h3>
+    <div class="opts"><div><b>ឆមាស</b><div id="b-sem" role="group" aria-label="ជ្រើសឆមាស"><button data-s="1">ឆមាសទី១</button><button data-s="2">ឆមាសទី២</button><button data-s="3">ពេញឆ្នាំ</button></div></div>
+      <div><b>ទាញយក</b><div id="b-who" role="group" aria-label="ជ្រើសចំនួនសិស្សដែលទាញយក"><button data-a="0">សិស្សម្នាក់នេះ</button><button data-a="1">សិស្សទាំងអស់</button></div></div></div>
+    <div class="acts"><div class="mv"><button id="b-prev" aria-label="សិស្សមុន">‹</button><select id="b-stu" aria-label="ជ្រើសសិស្ស"></select><button id="b-next" aria-label="សិស្សបន្ទាប់">›</button></div><button id="b-x">ទាញយក Excel A4</button><button id="b-pdf">ទាញយក PDF A4</button></div>
+    <p class="note" id="b-note"></p><p class="note" id="b-warn"></p>
+    <div id="b-form"></div>
+    <div id="b-page"></div>
+    <p class="note">ពិន្ទុយកពី «ពិន្ទុគ្រប់មុខវិជ្ជា» និងអវត្តមានយកពី «សម្រង់អវត្តមាន»។ កាលបរិច្ឆេទ និងឈ្មោះអ្នកចុះហត្ថលេខា យកពី «តារាងព័ត៌មាន» ត្រង់ប្រឡងឆមាស។</p>
   </div>
 
   <div id="v-hb" hidden>
@@ -205,8 +217,9 @@
 <script src="config.js"></script>
 <script src="supabase.js?v=6d5f2060"></script>
 <script src="attend.js?v=3f6d2cd0"></script>
-<script src="report.js?v=12ea4d4a"></script>
+<script src="report.js?v=0addb47d"></script>
+<script src="book.js?v=bb3faf04"></script>
 <script src="roles.js?v=94732f3a"></script>
-<script src="app.js?v=79fa5a3b"></script>
+<script src="app.js?v=7a687b63"></script>
 </body>
 </html>
