@@ -53,6 +53,7 @@ let db=null,classes=new Map(),studs=new Map(),cid=null,view='in',sem=1,per=null,
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('gb-'+k);localStorage.setItem('gb-'+k,v)}catch{return null}};
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem('gb-'+k);sessionStorage.setItem('gb-'+k,v)}catch{return null}}; // បើកថ្មី ចាប់ពីទំព័រដើម
 cid=ls('cid');view=ss('view');view=view==='prof'?'docs':['info','docs','in','at','all','rk','rc','hb','out','us'].includes(view)?view:'home';sem=ls('sem')==='2'?2:1;sort=ls('sort')==='az'?'az':'no';
+const RES=['rk','rc','hb','out']; // ទិដ្ឋភាពក្នុង «លទ្ធផលសិក្សា»
 const C=()=>classes.get(cid);
 const GB=()=>window.GB,lim=id=>!!GB()&&!GB().full(id); // lim = គ្រូតាមមុខវិជ្ជា៖ ឃើញតែមុខវិជ្ជាខ្លួន
 const mine=c=>lim(c.id)?{...c,subj:c.subj.filter(j=>GB().subs(c.id).includes(j.id))}:c;
@@ -120,9 +121,10 @@ function render(){
   status();if(!c)return;
   $('cname').innerHTML=e(c.name)+`<small>${e(c.subject)} · ឆ្នាំសិក្សា ${e(c.year)} · សិស្ស ${studs.size} នាក់ ស្រី ${[...studs.values()].filter(s=>s.sex==='ស').length}</small>`;
   $('demo').hidden=!c.sample;
-  for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===view);
+  for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===(RES.includes(view)?'res':view));
+  $('v-res').hidden=!RES.includes(view);for(const b of $('o-tabs').children)b.setAttribute('aria-pressed',b.dataset.v===view);
   for(const b of $('sems').children)b.setAttribute('aria-pressed',+b.dataset.s===sem);
-  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-docs').hidden=view!=='docs';$('v-all').hidden=view!=='all';$('v-rk').hidden=view!=='rk';$('v-hb').hidden=view!=='hb';$('v-at').hidden=view!=='at';$('v-rc').hidden=view!=='rc';$('v-us').hidden=view!=='us';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='docs'||view==='all'||view==='rk'||view==='hb'||view==='at'||view==='rc'||view==='us');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=$('a-undo').disabled=$('t-undo').disabled=!undo.length;
+  $('v-in').className='t'+sem;$('v-home').hidden=view!=='home';$('v-docs').hidden=view!=='docs';$('v-all').hidden=view!=='all';$('v-rk').hidden=view!=='rk';$('v-hb').hidden=view!=='hb';$('v-at').hidden=view!=='at';$('v-rc').hidden=view!=='rc';$('v-us').hidden=view!=='us';document.body.classList.toggle('home',view==='home');document.body.classList.toggle('soft',view==='home'||view==='info'||view==='docs'||view==='all'||view==='rk'||view==='hb'||view==='at'||view==='rc'||view==='us'||view==='out');$('v-info').hidden=view!=='info';$('v-in').hidden=view!=='in';$('v-out').hidden=view!=='out';$('sort').value=sort;$('undo').disabled=$('a-undo').disabled=$('t-undo').disabled=!undo.length;
   view==='home'?home(c):view==='in'?grid(c):view==='info'?info(c):view==='docs'?docs(c):view==='all'?allv(c):view==='rk'?rankv(c):view==='hb'?honorv(c):view==='at'?AT.draw(c):view==='rc'?RC.draw(c):view==='us'?UP.draw(c):out(c);
 }
 const order=()=>[...classes.values()].sort((a,b)=>(a.t||0)-(b.t||0));
@@ -177,13 +179,13 @@ function out(c){
 }
 
 /* ---------- ទំព័រដើម ---------- */
-const open_=x=>{if(x!==view)undo=[];view=x;ss('view',x);render();scrollTo(0,0)};
+const open_=x=>{if(x==='res')x=RES.includes(view)?view:RES.includes(ls('res'))?ls('res'):'rk';if(RES.includes(x))ls('res',x);if(x!==view)undo=[];view=x;ss('view',x);render();scrollTo(0,0)};
 let hhtml='';
 function home(c){
   const n=studs.size,girls=[...studs.values()].filter(s=>s.sex==='ស').length,now=new Date(),iso=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),d=dayText(iso,'');
   const P=periods(c).filter(p=>!/^(s[12]|year)$/.test(p[0])),p=[...P].reverse().find(p=>has(c,p[0])),y=p?ranking(c,p[0])[0]:[],pass=y.filter(r=>r.g<5).length;
   const ic=q=>document.querySelector('#side '+q+' svg').outerHTML;
-  const go=[['data-go="info"','[data-v=info]','តារាងព័ត៌មាន'],['data-go="in"','[data-v=in]','បញ្ចូលពិន្ទុ'],['data-go="out"','[data-v=out]','លទ្ធផល និងចំណាត់ថ្នាក់'],['data-do="m-add"','#m-add','បន្ថែមសិស្ស'],['data-do="cset"','#cset','កំណត់ថ្នាក់'],['data-do="m-new"','#m-new','បង្កើតថ្នាក់ថ្មី']];
+  const go=[['data-go="info"','[data-v=info]','តារាងព័ត៌មាន'],['data-go="in"','[data-v=in]','បញ្ចូលពិន្ទុ'],['data-go="res"','[data-v=res]','លទ្ធផលសិក្សា'],['data-do="m-add"','#m-add','បន្ថែមសិស្ស'],['data-do="cset"','#cset','កំណត់ថ្នាក់'],['data-do="m-new"','#m-new','បង្កើតថ្នាក់ថ្មី']];
   const sm=p?(c.s2.some(m=>m.id===p[0])||p[0]==='x2'?2:1):1,K=[...c['s'+sm].map(m=>[m.id,'ខែ'+m.n.replace(/^ខែ/,'')]),['x'+sm,'ប្រឡងឆមាស']];
   const t=`<div class="hero"><div class="disc">${document.querySelector('#side .brand svg').outerHTML}</div><div><h2>សូមគោរពស្វាគមន៍${c.info.teacher?' '+e(c.info.teacher):''}</h2><p>${e(d.l)}</p><p>${e(d.s)}</p><p>ថ្នាក់ ${e(c.name)} · ${e(c.subject)} · ឆ្នាំសិក្សា ${e(c.year)}</p></div></div>
   <div class="nums"><div><b>${loadedStuds?n:'…'}</b><span>សិស្សសរុប</span><small>ស្រី ${girls} នាក់</small></div><div><b>${p?f(mean(y.map(r=>r.v))):'–'}</b><span>មធ្យមភាគថ្នាក់</span><small>${p?e(p[1]):'មិនទាន់មានពិន្ទុ'}</small></div><div><b>${p?pass:'–'}</b><span>ជាប់មធ្យមភាគ</span><small>${p?'ក្នុងចំណោម '+y.length+' នាក់':'មិនទាន់មានពិន្ទុ'}</small></div><div><b>${p?n-y.length:'–'}</b><span>នៅខ្វះពិន្ទុ</span><small>${p?e(p[1]):'មិនទាន់មានពិន្ទុ'}</small></div></div>
@@ -1125,6 +1127,7 @@ $('m-new').onclick=()=>{menu(false);classDlg()};$('m-add').onclick=()=>{menu(fal
 addEventListener('keydown',v=>{if(v.key==='Escape')menu(false)});
 $('v-home').addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;if(b.dataset.sem){sem=+b.dataset.sem;ls('sem',sem)}if(b.dataset.go)open_(b.dataset.go);if(b.dataset.do)$(b.dataset.do).click()});
 $('views').onclick=v=>{const x=v.target.closest('button')?.dataset.v;if(x){menu(false);open_(x)}};
+$('o-tabs').onclick=v=>{const x=v.target.closest('button')?.dataset.v;if(x)open_(x)};
 $('sems').onclick=v=>{const x=v.target.dataset.s;if(x){sem=+x;ls('sem',x);render()}};
 $('find').oninput=filter;
 $('sort').onchange=()=>{sort=$('sort').value;ls('sort',sort);render()};
