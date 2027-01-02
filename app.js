@@ -327,20 +327,20 @@ async function pickFile(f){
   try{if(/\.xls$/i.test(f.name))return toast('ឯកសារ .xls ចាស់ពេក។ សូម Save As ជា .xlsx សិន។');const m=review(await fromFile(f),f.name);m?toast(m):$('toast').hidden=true}
   catch(x){console.error(x);toast(x?.message==='lib'?'ទាញយកកម្មវិធី Excel មិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត។':'អានឯកសារនេះមិនបាន។ សូម Save As ជា .xlsx ម្ដងទៀត។')}
 }
-function gsheet(){
+function gsheet(rv=review,priv='លេខទូរស័ព្ទ និងអាសយដ្ឋានសិស្ស'){ // rv(sheets,ប្រភព) ត្រឡប់សារកំហុស ឬ ''
   if(!ready2())return;form={k:'gs'};
   open(`<form id="gf"><h2 id="dh">ទាញពី Google Sheet</h2>
   <label>វិធីទី១៖ ចម្លងតារាងក្នុង Google Sheet (Ctrl+A, Ctrl+C) រួចបិទភ្ជាប់ទីនេះ<textarea id="g-t" rows="5" placeholder="Ctrl+V"></textarea></label>
   <p class="note">វិធីនេះមិនបាច់ចែករំលែក Sheet ទេ ដូច្នេះព័ត៌មានសិស្សមានសុវត្ថិភាពជាង។</p>
   <label>វិធីទី២៖ តំណ Google Sheet<input id="g-u" type="url" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
-  <p class="note">តំណត្រូវកំណត់ Share ជា «Anyone with the link»។ ពេលនោះអ្នកណាមានតំណក៏មើលឃើញលេខទូរស័ព្ទ និងអាសយដ្ឋានសិស្ស។ ទាញរួច សូមបិទការចែករំលែកវិញ។</p>
+  <p class="note">តំណត្រូវកំណត់ Share ជា «Anyone with the link»។ ពេលនោះអ្នកណាមានតំណក៏មើលឃើញ${priv}។ ទាញរួច សូមបិទការចែករំលែកវិញ។</p>
   <p class="err" role="alert"></p><div class="row end"><button type="button" data-x>បោះបង់</button><button class="main">បន្ត</button></div></form>`);
   const er=dlg.querySelector('.err');
   $('gf').onsubmit=async v=>{v.preventDefault();er.textContent='';const t=$('g-t').value,u=$('g-u').value.trim();
-    if(t.trim())return void(er.textContent=review([csv(t)],'Google Sheet'));
+    if(t.trim())return void(er.textContent=rv([csv(t)],'Google Sheet'));
     const m=/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/.exec(u);if(!m)return er.textContent='សូមបិទភ្ជាប់តារាង ឬតំណ Google Sheet។';
     const b=$('gf').querySelector('.main');b.disabled=true;b.textContent='កំពុងទាញ…';
-    try{const g=/[#?&]gid=(\d+)/.exec(u),r=await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${g?'&gid='+g[1]:''}`,{credentials:'omit'});if(!r.ok||/html/.test(r.headers.get('content-type')||''))throw 0;const x=review([csv(await r.text())],'Google Sheet');if(x)er.textContent=x}
+    try{const g=/[#?&]gid=(\d+)/.exec(u),r=await fetch(`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${g?'&gid='+g[1]:''}`,{credentials:'omit'});if(!r.ok||/html/.test(r.headers.get('content-type')||''))throw 0;const x=rv([csv(await r.text())],'Google Sheet');if(x)er.textContent=x}
     catch{er.textContent='ទាញតាមតំណមិនបាន។ សូមពិនិត្យការ Share ឬប្រើវិធីទី១។'}
     if(b.isConnected){b.disabled=false;b.textContent='បន្ត'}};
 }
@@ -584,7 +584,7 @@ function subjDlg(){
     if(ch.length&&!await ask(`${gone.map(j=>j.n).join(', ')} មានពិន្ទុ ${ch.length} រួចហើយ។ ដកចេញ នឹងលុបពិន្ទុទាំងនោះ។`,'ដកចេញ'))return;
     if(ch.length)setScores(ch);saveC({...C(),subj:J,div:d});undo=[];asig='';dlg.close();render()};
 }
-/* ទាញពិន្ទុពី Excel */
+/* ទាញពិន្ទុពី Excel ឬ Google Sheet */
 function readScores(R,c){
   const T=v=>clean(v instanceof Date?'':v).replace(/ /g,'').toLowerCase(),find=v=>{const t=T(v);return t.length<2?-1:c.subj.findIndex(j=>{const n=T(j.n);return n===t||(t.length>3&&(n.includes(t)||t.includes(n)))})};
   const h=R.findIndex(r=>r.some(v=>T(v)==='ភេទ')&&r.filter(v=>find(v)>=0).length>1);if(h<0)return null;
@@ -594,20 +594,24 @@ function readScores(R,c){
   for(const r of R.slice(h+1)){if(!sexOf(clean(r[sx])))continue;const name=clean(r.slice(nm,sx).map(clean).join(' '));if(name)out.push({name,v:Object.entries(col).map(([x,i])=>[+x,typeof r[i]==='number'?r[i]:num(clean(r[i]))])})}
   return out.length?{out,cols:Object.keys(col).map(Number),mon}:null;
 }
+function scoreReview(sheets,src){
+  const c=C();let B=null;for(const R of sheets){const t=readScores(R,c);if(t&&(!B||t.out.length>B.out.length))B=t}
+  if(!B)return'រកតារាងពិន្ទុមិនឃើញ។ ត្រូវមានជួរឈ្មោះ ភេទ និងឈ្មោះមុខវិជ្ជា។';
+  const P=aper(c),by=new Map();for(const s of studs.values()){const k=same(s.name);by.set(k,by.has(k)?null:s.id)}
+  const miss=[],hit=[];let n=0,bad=0;for(const o of B.out){const id=by.get(same(o.name));if(!id){miss.push(o.name);continue}for(const[x,v]of o.v){if(v===null)continue;if(!(v>=0&&v<=c.subj[x].max)){bad++;continue}hit.push([id,c.subj[x].id,v]);n++}}
+  const guess=P.find(p=>!p.x&&B.mon.includes(p.t.slice(2)))?.id||ap;form={k:'simp'};
+  open(`<form id="zf"><h2 id="dh">ពិនិត្យពិន្ទុមុនទាញចូល</h2><p>${e(src)}៖ រកឃើញ <b>${n}</b> ពិន្ទុ សម្រាប់សិស្ស <b>${B.out.length-miss.length}</b> នាក់ ក្នុង <b>${B.cols.length}</b> មុខវិជ្ជា។</p>
+  <label>ដាក់ក្នុង<select id="z-p">${P.map(p=>`<option value="${e(p.id)}">ឆមាសទី${'១២'[p.n-1]} · ${e(p.t)}</option>`).join('')}</select></label><p class="note" id="z-w"></p>
+  ${miss.length?`<p>ឈ្មោះមិនមានក្នុងថ្នាក់ ${miss.length} នាក់ (រំលង)៖ ${miss.slice(0,8).map(e).join(', ')}${miss.length>8?' …':''}</p>`:''}${bad?`<p>ពិន្ទុ ${bad} លើសអតិបរមា ឬមិនមែនជាលេខ (រំលង)។</p>`:''}
+  <div class="row end"><button type="button" data-x>បោះបង់</button><button class="main" ${n?'':'disabled'}>ទាញចូល</button></div></form>`);
+  const sel=$('z-p'),warn=()=>{const q=hit.filter(([s,j,v])=>{const o=val(studs.get(s),ak(sel.value,j));return o!=null&&o!==v}).length;$('z-w').textContent=q?`ខែនេះមានពិន្ទុ ${q} ខុសពីឯកសារ ហើយនឹងត្រូវជំនួស។`:''};sel.value=guess;sel.onchange=warn;warn();
+  $('zf').onsubmit=v=>{v.preventDefault();const k=cid,ch=hit.filter(h=>studs.has(h[0])).map(([s,j,x])=>[s,ak(sel.value,j),x]),old=ch.map(([s,q])=>[s,q,val(studs.get(s),q)]),back=()=>{if(cid!==k)return;setScores(old);render()};ap=sel.value;ls('ap',ap);setScores(ch);dlg.close();render();remember(back);toast(`បានទាញចូល ${ch.length} ពិន្ទុ`,'មិនធ្វើវិញ',()=>{undo=undo.filter(x=>x!==back);back()})};
+  return'';
+}
 async function scoreFile(f){
   if(!f||!ready2())return;toast('កំពុងអានឯកសារ…');
   try{
-    const c=C();let B=null;for(const R of await fromFile(f)){const t=readScores(R,c);if(t&&(!B||t.out.length>B.out.length))B=t}
-    if(!B)return toast('រកតារាងពិន្ទុមិនឃើញ។ ត្រូវមានជួរឈ្មោះ ភេទ និងឈ្មោះមុខវិជ្ជា។');$('toast').hidden=true;
-    const P=aper(c),by=new Map();for(const s of studs.values()){const k=same(s.name);by.set(k,by.has(k)?null:s.id)}
-    const miss=[],hit=[];let n=0,bad=0;for(const o of B.out){const id=by.get(same(o.name));if(!id){miss.push(o.name);continue}for(const[x,v]of o.v){if(v===null)continue;if(!(v>=0&&v<=c.subj[x].max)){bad++;continue}hit.push([id,c.subj[x].id,v]);n++}}
-    const guess=P.find(p=>!p.x&&B.mon.includes(p.t.slice(2)))?.id||ap;form={k:'simp'};
-    open(`<form id="zf"><h2 id="dh">ទាញពិន្ទុពី Excel</h2><p>${e(f.name)}៖ រកឃើញ <b>${n}</b> ពិន្ទុ សម្រាប់សិស្ស <b>${B.out.length-miss.length}</b> នាក់ ក្នុង <b>${B.cols.length}</b> មុខវិជ្ជា។</p>
-    <label>ដាក់ក្នុង<select id="z-p">${P.map(p=>`<option value="${e(p.id)}">ឆមាសទី${'១២'[p.n-1]} · ${e(p.t)}</option>`).join('')}</select></label><p class="note" id="z-w"></p>
-    ${miss.length?`<p>ឈ្មោះមិនមានក្នុងថ្នាក់ ${miss.length} នាក់ (រំលង)៖ ${miss.slice(0,8).map(e).join(', ')}${miss.length>8?' …':''}</p>`:''}${bad?`<p>ពិន្ទុ ${bad} លើសអតិបរមា ឬមិនមែនជាលេខ (រំលង)។</p>`:''}
-    <div class="row end"><button type="button" data-x>បោះបង់</button><button class="main" ${n?'':'disabled'}>ទាញចូល</button></div></form>`);
-    const sel=$('z-p'),warn=()=>{const q=hit.filter(([s,j,v])=>{const o=val(studs.get(s),ak(sel.value,j));return o!=null&&o!==v}).length;$('z-w').textContent=q?`ខែនេះមានពិន្ទុ ${q} ខុសពីឯកសារ ហើយនឹងត្រូវជំនួស។`:''};sel.value=guess;sel.onchange=warn;warn();
-    $('zf').onsubmit=v=>{v.preventDefault();const k=cid,ch=hit.filter(h=>studs.has(h[0])).map(([s,j,x])=>[s,ak(sel.value,j),x]),old=ch.map(([s,q])=>[s,q,val(studs.get(s),q)]),back=()=>{if(cid!==k)return;setScores(old);render()};ap=sel.value;ls('ap',ap);setScores(ch);dlg.close();render();remember(back);toast(`បានទាញចូល ${ch.length} ពិន្ទុ`,'មិនធ្វើវិញ',()=>{undo=undo.filter(x=>x!==back);back()})};
+    const m=scoreReview(await fromFile(f),f.name);m?toast(m):$('toast').hidden=true;
   }catch(x){console.error(x);toast(x?.message==='lib'?'ទាញយកកម្មវិធី Excel មិនបាន។ សូមពិនិត្យអ៊ីនធឺណិត។':'អានឯកសារនេះមិនបាន។ សូម Save As ជា .xlsx ម្ដងទៀត។')}
 }
 /* ទាញយក A3 បញ្ឈរ តាមគំរូ */
@@ -886,10 +890,10 @@ $('d-x').onclick=()=>save('xlsx',docXlsx,$('d-x'),doc_(dk).name);$('d-pdf').oncl
 $('v-docs').querySelector('[data-goinfo]').onclick=()=>open_('info');
 $('paper').onclick=paperClick;$('paper').onchange=v=>{const i=v.target;if(i.dataset.ed)setP(i.dataset.s,{[i.dataset.ed]:i.value.trim()})};
 $('paper').onkeydown=v=>{const i=v.target;if(i.dataset.ed&&(v.key==='Enter'||v.key==='ArrowDown'||v.key==='ArrowUp')){v.preventDefault();const A=[...$('paper').querySelectorAll(`[data-ed="${i.dataset.ed}"]`)];A[A.indexOf(i)+(v.key==='ArrowUp'?-1:1)]?.focus()}};
-$('p-find').oninput=pfind;$('p-in').onclick=()=>$('p-file').click();$('p-file').onchange=()=>{const f=$('p-file').files[0];$('p-file').value='';pickFile(f)};$('p-gs').onclick=gsheet;$('p-x').onclick=()=>save('xlsx',xlsx,$('p-x'));$('p-pdf').onclick=()=>save('pdf',pdf,$('p-pdf'));
+$('p-find').oninput=pfind;$('p-in').onclick=()=>$('p-file').click();$('p-file').onchange=()=>{const f=$('p-file').files[0];$('p-file').value='';pickFile(f)};$('p-gs').onclick=()=>gsheet();$('p-x').onclick=()=>save('xlsx',xlsx,$('p-x'));$('p-pdf').onclick=()=>save('pdf',pdf,$('p-pdf'));
 $('p-tab').onclick=v=>{const b=v.target.closest('[data-prof]');if(b)profDlg(b.dataset.prof)};
 $('undo').onclick=$('a-undo').onclick=()=>{undo.pop()?.();render()};
-$('a-per').onclick=v=>{const p=v.target.closest('[data-p]')?.dataset.p;if(p){ap=p;ls('ap',p);undo=[];render()}};$('a-find').oninput=afind;$('a-set').onclick=subjDlg;$('a-in').onclick=()=>$('a-file').click();$('a-file').onchange=()=>{const f=$('a-file').files[0];$('a-file').value='';scoreFile(f)};
+$('a-per').onclick=v=>{const p=v.target.closest('[data-p]')?.dataset.p;if(p){ap=p;ls('ap',p);undo=[];render()}};$('a-find').oninput=afind;$('a-set').onclick=subjDlg;$('a-in').onclick=()=>$('a-file').click();$('a-gs').onclick=()=>gsheet(scoreReview,'ឈ្មោះ និងពិន្ទុសិស្ស');$('a-file').onchange=()=>{const f=$('a-file').files[0];$('a-file').value='';scoreFile(f)};
 const aname=()=>{const c=C();return atitle(c,aper(c).find(p=>p.id===ap))};$('a-x').onclick=()=>save('xlsx',allXlsx,$('a-x'),aname());$('a-pdf').onclick=()=>save('pdf',allPdf,$('a-pdf'),aname());
 $('copy').onclick=()=>clip(rows().map(r=>r.join('\t')).join('\n'));
 $('csv').onclick=async()=>{const c=C(),n=periods(c).find(p=>p[0]===per)[1];

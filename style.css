@@ -194,6 +194,7 @@ body.soft{background:var(--nb)}.home .bar{display:none}
 #v-prof .note{color:var(--nm)}#p-sum{margin:0 0 16px}
 .acts{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:22px}
 .acts input[type=search]{flex:1 1 200px;border:0;border-radius:16px;min-height:52px;background:var(--nb);color:var(--nt);box-shadow:var(--in)}
+.acts #a-find{flex:1 1 140px;max-width:260px}@media(max-width:600px){.acts #a-find{flex-basis:100%;max-width:none}}
 .acts button{min-height:52px;border:0;border-radius:16px;background:var(--nb);color:var(--na);font-weight:600;box-shadow:6px 6px 13px var(--nd),-6px -6px 13px var(--nl)}
 .acts button:active{box-shadow:var(--in)}
 @media(hover:hover){.acts button:enabled:hover{background:#c9a84c;color:#06222f}}
